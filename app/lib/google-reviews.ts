@@ -18,7 +18,12 @@ export interface GoogleReview {
 export const GOOGLE_REVIEWS_META = {
   averageRating: 4.9,
   totalReviews: 44,
-  writeReviewUrl: "https://search.google.com/local/writereview?placeid=YOUR_PLACE_ID",
+  // Åbner klinikkens Google-listing (med anmeldelser + "Skriv en anmeldelse").
+  // Den tidligere writereview-URL pegede på "YOUR_PLACE_ID" og gav en Google-fejlside.
+  // TODO: udskift med den eksakte deep-link https://www.google.com/maps?cid=<CID>
+  // når Amin/Google Business-profilens Place ID (CID) er kendt — samme mønster som specialklinik.
+  reviewsUrl:
+    "https://www.google.com/maps/search/?api=1&query=Kirurgisk+klinik+Brabrand%2C+Gudrunsvej+7%2C+8220+Brabrand",
 };
 
 /**
