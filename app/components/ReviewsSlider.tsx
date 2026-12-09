@@ -145,7 +145,7 @@ export function ReviewsSlider({ reviews = REVIEWS }: { reviews?: Review[] }) {
             {/* Source meta — Google + Trustpilot aggregates */}
             <div className="mt-10 grid gap-3 max-w-sm">
               <a
-                href={GOOGLE_REVIEWS_META.writeReviewUrl}
+                href={GOOGLE_REVIEWS_META.reviewsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-4 rounded-xl border border-[color:var(--color-border)] bg-white p-5 transition-colors hover:border-[color:var(--color-border-strong)]"
