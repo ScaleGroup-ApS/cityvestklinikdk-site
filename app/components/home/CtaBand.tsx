@@ -1,12 +1,48 @@
 // app/components/home/CtaBand.tsx
 import { motion } from "framer-motion";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { MagneticButton } from "~/components/motion/MagneticButton";
+import { localeFromPath, localizedHref } from "~/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
+const T = {
+  da: {
+    h2a: "Book en tid",
+    h2b: "— i trygge hænder.",
+    lead:
+      "Reservér jeres tid online på få minutter — eller kontakt klinikken direkte for en uforpligtende samtale om forløbet.",
+    book: "Book tid",
+    write: "Skriv til os",
+    addressLabel: "Adresse",
+    contactLabel: "Kontakt",
+    sendMsg: "Send os en besked",
+    hoursLabel: "Åbningstid",
+    hours1: "Kun efter aftale",
+    hours2: "Book online",
+  },
+  en: {
+    h2a: "Book an appointment",
+    h2b: "— in safe hands.",
+    lead:
+      "Reserve your appointment online in just a few minutes — or contact the clinic directly for a no-obligation conversation about the process.",
+    book: "Book an appointment",
+    write: "Write to us",
+    addressLabel: "Address",
+    contactLabel: "Contact",
+    sendMsg: "Send us a message",
+    hoursLabel: "Opening hours",
+    hours1: "By appointment only",
+    hours2: "Book online",
+  },
+} as const;
+
 export function CtaBand() {
+  const locale = localeFromPath(useLocation().pathname);
+  const t = locale === "en" ? T.en : T.da;
+  const L = (p: string) => localizedHref(p, locale);
+
   return (
     <section className="relative overflow-hidden isolate bg-[color:var(--color-ink)] text-[color:var(--color-text-on-dark)]">
       {/* Ambient */}
@@ -37,14 +73,14 @@ export function CtaBand() {
               <AnimatedWords
                 as="span"
                 mode="inView"
-                text="Book en tid"
+                text={t.h2a}
                 className="block"
                 delay={0.05}
               />
               <AnimatedWords
                 as="span"
                 mode="inView"
-                text="— i trygge hænder."
+                text={t.h2b}
                 className="block font-display italic font-light text-[color:var(--color-accent-warm-soft)]"
                 delay={0.2}
               />
@@ -59,13 +95,12 @@ export function CtaBand() {
             className="lg:col-span-4 space-y-6"
           >
             <p className="text-[15px] leading-[1.8] text-[color:var(--color-text-on-dark-muted)] max-w-md">
-              Reservér jeres tid online på få minutter — eller kontakt klinikken
-              direkte for en uforpligtende samtale om forløbet.
+              {t.lead}
             </p>
             <div className="flex flex-wrap gap-3">
               <MagneticButton strength={6}>
-                <Link to="/booking" className="btn-gradient btn-on-dark">
-                  Book tid
+                <Link to={L("/booking")} className="btn-gradient btn-on-dark">
+                  {t.book}
                   <span className="btn-arrow">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M5 12h14M13 6l6 6-6 6" />
@@ -73,8 +108,8 @@ export function CtaBand() {
                   </span>
                 </Link>
               </MagneticButton>
-              <Link to="/kontakt" className="btn-gradient btn-outline-on-dark">
-                Skriv til os
+              <Link to={L("/kontakt")} className="btn-gradient btn-outline-on-dark">
+                {t.write}
               </Link>
             </div>
           </motion.div>
@@ -83,7 +118,7 @@ export function CtaBand() {
         {/* Meta row */}
         <div className="relative mt-20 md:mt-28 pt-8 border-t border-white/10 grid md:grid-cols-3 gap-8 text-[13px]">
           <div>
-            <p className="eyebrow eyebrow-light mb-3">Adresse</p>
+            <p className="eyebrow eyebrow-light mb-3">{t.addressLabel}</p>
             <p className="text-[color:var(--color-text-on-dark)]">
               Gudrunsvej 7
               <br />
@@ -91,21 +126,21 @@ export function CtaBand() {
             </p>
           </div>
           <div>
-            <p className="eyebrow eyebrow-light mb-3">Kontakt</p>
+            <p className="eyebrow eyebrow-light mb-3">{t.contactLabel}</p>
             <p className="text-[color:var(--color-text-on-dark)]">
               info@cityvestklinik.dk
               <br />
-              <Link to="/kontakt" className="animated-link">
-                Send os en besked
+              <Link to={L("/kontakt")} className="animated-link">
+                {t.sendMsg}
               </Link>
             </p>
           </div>
           <div>
-            <p className="eyebrow eyebrow-light mb-3">Åbningstid</p>
+            <p className="eyebrow eyebrow-light mb-3">{t.hoursLabel}</p>
             <p className="text-[color:var(--color-text-on-dark)]">
-              Kun efter aftale
+              {t.hours1}
               <br />
-              Book online
+              {t.hours2}
             </p>
           </div>
         </div>

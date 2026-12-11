@@ -1,14 +1,57 @@
 // app/components/home/HeroSection.tsx
 import { motion, useReducedMotion } from "framer-motion";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
 import { MagneticButton } from "~/components/motion/MagneticButton";
+import { localeFromPath, localizedHref } from "~/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
+const T = {
+  da: {
+    status: "Åbent efter aftale",
+    authorised: "Autoriseret læge · Styrelsen for Patientsikkerhed",
+    place: "Brabrand · Aarhus",
+    h1a: "Tryghed",
+    h1b: "hele",
+    h1c: "vejen",
+    lead:
+      "Rituel drengeomskæring udført af autoriseret læge i rolige, professionelle rammer. Vi guider jer trygt gennem hele forløbet — med faglig omhu, klar information og respekt for jeres valg.",
+    book: "Book tid",
+    prices: "Se priser",
+    imgAlt: "Kirurgisk klinik Brabrand — klinikken indefra",
+    chosen: "Hundredvis af forældre har valgt os",
+    documented: "Dokumenteret forløb · Lovpligtig patientforsikring",
+    recommended: "Anbefales af forældre",
+    rating: "4.9 / 5 · 90+ anmeldelser",
+    scroll: "Scroll",
+  },
+  en: {
+    status: "Open by appointment",
+    authorised: "Licensed doctor · Danish Patient Safety Authority",
+    place: "Brabrand · Aarhus",
+    h1a: "Reassurance",
+    h1b: "all the",
+    h1c: "way",
+    lead:
+      "Ritual circumcision of boys performed by a licensed doctor in calm, professional surroundings. We guide you safely through the whole process — with clinical care, clear information and respect for your choice.",
+    book: "Book an appointment",
+    prices: "See prices",
+    imgAlt: "Kirurgisk klinik Brabrand — inside the clinic",
+    chosen: "Hundreds of parents have chosen us",
+    documented: "Documented care · Statutory patient insurance",
+    recommended: "Recommended by parents",
+    rating: "4.9 / 5 · 90+ reviews",
+    scroll: "Scroll",
+  },
+} as const;
+
 export function HeroSection() {
   const reduce = useReducedMotion();
+  const locale = localeFromPath(useLocation().pathname);
+  const t = locale === "en" ? T.en : T.da;
+  const L = (p: string) => localizedHref(p, locale);
 
   return (
     <section
@@ -53,22 +96,22 @@ export function HeroSection() {
             <span className="relative inline-flex w-1.5 h-1.5 rounded-full bg-emerald-500">
               <span className="absolute inset-0 rounded-full bg-emerald-500 pulse-dot-outer" />
             </span>
-            Åbent efter aftale
+            {t.status}
           </span>
           <span className="h-px w-6 bg-[color:var(--color-border-strong)]" />
-          <span>Autoriseret læge · Styrelsen for Patientsikkerhed</span>
+          <span>{t.authorised}</span>
           <span className="h-px w-6 bg-[color:var(--color-border-strong)] hidden md:inline-block" />
-          <span className="hidden md:inline">Brabrand · Aarhus</span>
+          <span className="hidden md:inline">{t.place}</span>
         </motion.div>
 
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-end">
           {/* Headline block */}
           <div className="lg:col-span-7">
             <h1 className="display-xxl text-[color:var(--color-ink)]">
-              <AnimatedWords as="span" text="Tryghed" className="block" />
+              <AnimatedWords as="span" text={t.h1a} className="block" />
               <AnimatedWords
                 as="span"
-                text="hele"
+                text={t.h1b}
                 delay={0.12}
                 className="inline-block mr-[0.22em]"
               />
@@ -79,7 +122,7 @@ export function HeroSection() {
                   transition={{ duration: 0.9, ease: EASE, delay: 0.28 }}
                   className="inline-block font-display italic font-light"
                 >
-                  vejen
+                  {t.h1c}
                 </motion.span>
                 <HandDrawnUnderline
                   className="absolute left-0 right-0 -bottom-1 w-full h-3"
@@ -101,9 +144,7 @@ export function HeroSection() {
               transition={{ duration: 0.8, ease: EASE, delay: 0.6 }}
               className="mt-10 max-w-xl text-[17px] md:text-[18px] leading-[1.75] text-[color:var(--color-text-muted)]"
             >
-              Rituel drengeomskæring udført af autoriseret læge i rolige,
-              professionelle rammer. Vi guider jer trygt gennem hele forløbet —
-              med faglig omhu, klar information og respekt for jeres valg.
+              {t.lead}
             </motion.p>
 
             <motion.div
@@ -113,8 +154,8 @@ export function HeroSection() {
               className="mt-12 flex flex-wrap items-center gap-4"
             >
               <MagneticButton strength={6}>
-                <Link to="/booking" className="btn-gradient">
-                  Book tid
+                <Link to={L("/booking")} className="btn-gradient">
+                  {t.book}
                   <span className="btn-arrow">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                       <path
@@ -127,8 +168,8 @@ export function HeroSection() {
                   </span>
                 </Link>
               </MagneticButton>
-              <Link to="/priser" className="btn-outline">
-                Se priser
+              <Link to={L("/priser")} className="btn-outline">
+                {t.prices}
               </Link>
             </motion.div>
           </div>
@@ -154,7 +195,7 @@ export function HeroSection() {
             <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.5rem] bg-[color:var(--color-surface-dim-2)] shadow-[0_50px_100px_-40px_rgba(11,16,32,0.35)]">
               <img
                 src="/images/klinik-forside.jpg"
-                alt="Kirurgisk klinik Brabrand — klinikken indefra"
+                alt={t.imgAlt}
                 className="absolute inset-0 w-full h-full object-cover animate-ken-burns"
               />
               <div className="absolute top-5 left-5 right-5 flex items-center justify-between text-[11px] uppercase tracking-[0.24em] text-white/90">
@@ -184,10 +225,10 @@ export function HeroSection() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-[13px] font-semibold text-[color:var(--color-ink)] leading-tight">
-                      Hundredvis af forældre har valgt os
+                      {t.chosen}
                     </p>
                     <p className="text-[11px] text-[color:var(--color-text-muted)] mt-0.5">
-                      Dokumenteret forløb · Lovpligtig patientforsikring
+                      {t.documented}
                     </p>
                   </div>
                 </div>
@@ -207,8 +248,8 @@ export function HeroSection() {
                 </svg>
               </span>
               <div>
-                <p className="text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-text-muted)]">Anbefales af forældre</p>
-                <p className="text-sm font-semibold text-[color:var(--color-ink)]">4.9 / 5 · 90+ anmeldelser</p>
+                <p className="text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-text-muted)]">{t.recommended}</p>
+                <p className="text-sm font-semibold text-[color:var(--color-ink)]">{t.rating}</p>
               </div>
             </motion.div>
           </motion.div>
@@ -221,7 +262,7 @@ export function HeroSection() {
           transition={{ delay: 1.6, duration: 1 }}
           className="hidden md:flex absolute bottom-8 left-1/2 -translate-x-1/2 flex-col items-center gap-3 text-[color:var(--color-text-muted)]"
         >
-          <span className="text-[10px] uppercase tracking-[0.32em]">Scroll</span>
+          <span className="text-[10px] uppercase tracking-[0.32em]">{t.scroll}</span>
           <motion.span
             animate={{ y: [0, 8, 0] }}
             transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}

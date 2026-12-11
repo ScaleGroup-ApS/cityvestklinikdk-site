@@ -1,29 +1,63 @@
 // app/components/home/SocialProof.tsx
 // "Trust bar" — stats + qualitative markers in an editorial row.
 import { motion } from "framer-motion";
+import { useLocation } from "react-router";
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
 import { CountUp } from "~/components/motion/CountUp";
+import { localeFromPath } from "~/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-const STATS = [
-  { value: "1000+", label: "Omskæringer foretaget", emoji: "👶" },
-  { value: "10+", label: "År med klinisk erfaring", emoji: "🩺" },
-  { value: "4.9", label: "Gennemsnitlig vurdering", emoji: "⭐" },
-];
-
-const MARQUEE = [
-  "Styrelsen for Patientsikkerhed",
-  "Autoriseret læge",
-  "Lovpligtig patientforsikring",
-  "Ringmetoden — Circumplast®",
-  "Klassisk metode",
-  "Fuld bedøvelse",
-  "Brabrand · Aarhus",
-];
+const T = {
+  da: {
+    stats: [
+      { value: "1000+", label: "Omskæringer foretaget", emoji: "👶" },
+      { value: "10+", label: "År med klinisk erfaring", emoji: "🩺" },
+      { value: "4.9", label: "Gennemsnitlig vurdering", emoji: "⭐" },
+    ],
+    marquee: [
+      "Styrelsen for Patientsikkerhed",
+      "Autoriseret læge",
+      "Lovpligtig patientforsikring",
+      "Ringmetoden — Circumplast®",
+      "Klassisk metode",
+      "Fuld bedøvelse",
+      "Brabrand · Aarhus",
+    ],
+    h2a: "Faglig erfaring,",
+    h2b: "dokumenteret",
+    h2c: "tryghed.",
+    lead:
+      "Vi arbejder efter de retningslinjer, som Styrelsen for Patientsikkerhed har udstukket — og vi tager os tid til hver enkelt familie.",
+  },
+  en: {
+    stats: [
+      { value: "1000+", label: "Circumcisions performed", emoji: "👶" },
+      { value: "10+", label: "Years of clinical experience", emoji: "🩺" },
+      { value: "4.9", label: "Average rating", emoji: "⭐" },
+    ],
+    marquee: [
+      "Danish Patient Safety Authority",
+      "Licensed doctor",
+      "Statutory patient insurance",
+      "The Ring method — Circumplast®",
+      "Classic method",
+      "General anaesthesia",
+      "Brabrand · Aarhus",
+    ],
+    h2a: "Clinical experience,",
+    h2b: "documented",
+    h2c: "reassurance.",
+    lead:
+      "We work according to the guidelines set out by the Danish Patient Safety Authority — and we take the time for every single family.",
+  },
+} as const;
 
 export function SocialProof() {
+  const locale = localeFromPath(useLocation().pathname);
+  const t = locale === "en" ? T.en : T.da;
+
   return (
     <section className="relative bg-white">
       {/* Stats row */}
@@ -34,17 +68,17 @@ export function SocialProof() {
               <AnimatedWords
                 as="span"
                 mode="inView"
-                text="Faglig erfaring,"
+                text={t.h2a}
                 className="block"
               />
               <span className="relative inline-block">
-                <span className="font-display italic font-light">dokumenteret</span>
+                <span className="font-display italic font-light">{t.h2b}</span>
                 <HandDrawnUnderline
                   className="absolute left-0 right-0 -bottom-1 w-full h-3"
                   delay={0.5}
                 />
               </span>{" "}
-              tryghed.
+              {t.h2c}
             </h2>
             <motion.p
               initial={{ opacity: 0, y: 12 }}
@@ -53,14 +87,12 @@ export function SocialProof() {
               transition={{ duration: 0.7, ease: EASE, delay: 0.3 }}
               className="mt-6 text-[15px] leading-[1.75] text-[color:var(--color-text-muted)] max-w-md"
             >
-              Vi arbejder efter de retningslinjer, som Styrelsen for
-              Patientsikkerhed har udstukket — og vi tager os tid til hver enkelt
-              familie.
+              {t.lead}
             </motion.p>
           </div>
 
           <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-3 gap-px bg-[color:var(--color-border)] rounded-2xl overflow-hidden border border-[color:var(--color-border)]">
-            {STATS.map((s, i) => (
+            {t.stats.map((s, i) => (
               <motion.div
                 key={s.label}
                 initial={{ opacity: 0, y: 20 }}
@@ -97,7 +129,7 @@ export function SocialProof() {
       {/* Trust marquee */}
       <div className="marquee-pause border-y border-[color:var(--color-border)] bg-[color:var(--color-surface-dim)] overflow-hidden">
         <div className="marquee-track animate-marquee py-6">
-          {[...MARQUEE, ...MARQUEE].map((item, i) => (
+          {[...t.marquee, ...t.marquee].map((item, i) => (
             <span
               key={`${item}-${i}`}
               className="text-[11px] uppercase tracking-[0.28em] text-[color:var(--color-text-muted)] inline-flex items-center gap-4 whitespace-nowrap"

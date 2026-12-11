@@ -1,5 +1,14 @@
 import { type RouteConfig, index, route } from "@react-router/dev/routes";
 
+// English pages that exist today (must match EN_READY in app/lib/i18n.ts).
+// React Router needs a distinct module file per route, so each English page is
+// a thin re-export wrapper of its Danish module (e.g. routes/en.index.tsx →
+// routes/index.tsx); the shared components read the locale from the URL.
+const EN_PAGES: Array<[path: string, file: string]> = [
+  ["en", "routes/en.index.tsx"], // the `/en` home
+  ["en/priser", "routes/en.priser.tsx"],
+];
+
 export default [
   index("routes/index.tsx"),
   route("robots.txt", "routes/robots[.]txt.tsx"),
@@ -31,6 +40,12 @@ export default [
   // Legal
   route("privatlivspolitik", "routes/privatlivspolitik.tsx"),
   route("cookiepolitik", "routes/cookiepolitik.tsx"),
+
+  // English pages (/en/…). Each is a thin re-export of its Danish module — the
+  // shared components read the active locale from the URL (see app/lib/i18n.ts),
+  // so one implementation serves both languages. A page joins this list in the
+  // same PR that adds its English copy + wrapper, and is also added to EN_READY.
+  ...EN_PAGES.map(([path, file]) => route(path, file, { id: `en-${path.replace(/\//g, "-")}` })),
 
   // Splat — trailing-slash normalization + legacy redirects, else 404
   route("*", "routes/catch-all.tsx"),

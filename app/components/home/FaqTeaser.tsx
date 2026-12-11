@@ -1,15 +1,36 @@
-import { motion } from "framer-motion";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
 import { AccordionList } from "~/components/shared/AccordionList";
-import { FRONTPAGE_FAQ } from "~/lib/faq";
+import { frontpageFaq } from "~/lib/faq";
+import { localeFromPath, localizedHref } from "~/lib/i18n";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
-
-const FAQ = FRONTPAGE_FAQ;
+const T = {
+  da: {
+    sticker: "Spørgsmål & svar",
+    h2a: "Tydelige svar",
+    h2b: "når I har brug for dem.",
+    lead:
+      "Vi har samlet de spørgsmål, som forældre oftest stiller os — om smertelindring, forberedelse, efterbehandling og heling.",
+    all: "Se alle spørgsmål",
+    imgAlt: "Kirurgisk klinik Brabrand — kliniklokaler",
+  },
+  en: {
+    sticker: "Questions & answers",
+    h2a: "Clear answers",
+    h2b: "when you need them.",
+    lead:
+      "We've gathered the questions parents ask us most often — about pain relief, preparation, aftercare and healing.",
+    all: "See all questions",
+    imgAlt: "Kirurgisk klinik Brabrand — the clinic's premises",
+  },
+} as const;
 
 export function FaqTeaser() {
+  const locale = localeFromPath(useLocation().pathname);
+  const t = locale === "en" ? T.en : T.da;
+  const faq = frontpageFaq(locale);
+
   return (
     <section className="relative bg-white">
       <div className="relative max-w-[1400px] mx-auto px-6 lg:px-10 py-24 md:py-32">
@@ -18,19 +39,19 @@ export function FaqTeaser() {
             <div className="mb-5 flex items-center gap-3">
               <span className="sticker sticker-warm">
                 <span className="text-base leading-none">💡</span>
-                Spørgsmål & svar
+                {t.sticker}
               </span>
             </div>
             <h2 className="display-xl text-[color:var(--color-ink)]">
               <AnimatedWords
                 as="span"
                 mode="inView"
-                text="Tydelige svar"
+                text={t.h2a}
                 className="block"
               />
               <span className="relative inline-block">
                 <span className="font-display italic font-light">
-                  når I har brug for dem.
+                  {t.h2b}
                 </span>
                 <HandDrawnUnderline
                   className="absolute left-0 right-0 -bottom-1 w-full h-3"
@@ -40,14 +61,13 @@ export function FaqTeaser() {
               </span>
             </h2>
             <p className="mt-8 text-[15px] leading-[1.8] text-[color:var(--color-text-muted)] max-w-md">
-              Vi har samlet de spørgsmål, som forældre oftest stiller os — om
-              smertelindring, forberedelse, efterbehandling og heling.
+              {t.lead}
             </p>
             <Link
-              to="/faq"
+              to={localizedHref("/faq", locale)}
               className="btn-outline mt-10"
             >
-              Se alle spørgsmål
+              {t.all}
               <span className="btn-arrow">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M5 12h14M13 6l6 6-6 6" />
@@ -58,7 +78,7 @@ export function FaqTeaser() {
             <div className="hidden lg:block mt-12 relative overflow-hidden rounded-[1.25rem] border border-[color:var(--color-border)] shadow-[0_30px_60px_-30px_rgba(11,16,32,0.2)]">
               <img
                 src="/images/klinik-interior.jpg"
-                alt="Kirurgisk klinik Brabrand — kliniklokaler"
+                alt={t.imgAlt}
                 className="w-full h-[260px] object-cover animate-ken-burns"
                 loading="lazy"
               />
@@ -66,7 +86,7 @@ export function FaqTeaser() {
           </div>
 
           <div className="lg:col-span-7">
-            <AccordionList items={FAQ} defaultOpen={0} />
+            <AccordionList items={faq} defaultOpen={0} />
           </div>
         </div>
       </div>
