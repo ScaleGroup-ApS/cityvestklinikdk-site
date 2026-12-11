@@ -28,6 +28,11 @@ const META = {
     description:
       "Professional circumcision of boys in safe, reassuring surroundings. We are licensed specialist doctors with many years of experience, located in City Vest in Brabrand near Aarhus.",
   },
+  sv: {
+    title: "Kirurgisk klinik Brabrand | Professionell omskärelse",
+    description:
+      "Professionell omskärelse av pojkar i trygga miljöer. Vi är legitimerade specialläkare med många års erfarenhet och ligger i City Vest i Brabrand vid Aarhus.",
+  },
 } as const;
 
 // ── Loader ───────────────────────────────────────────────────────────────────
@@ -41,7 +46,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
   const locale = localeFromPath(location?.pathname ?? "/");
-  const m = locale === "en" ? META.en : META.da;
+  const m = META[locale] ?? META.da;
   if (!loaderData) return [{ title: m.title }];
 
   const { siteUrl } = loaderData;

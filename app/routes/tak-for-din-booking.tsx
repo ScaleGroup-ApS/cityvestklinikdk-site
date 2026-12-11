@@ -13,7 +13,7 @@ import { localeFromPath, localizedHref, OG_LOCALE, type Locale } from "~/lib/i18
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-const COPY: Record<"da" | "en", {
+const COPY: Record<"da" | "en" | "sv", {
   heroEyebrow: string;
   heroLine1: string;
   heroLine2: string;
@@ -48,6 +48,18 @@ const COPY: Record<"da" | "en", {
     questions: "If you have any questions beforehand, you are always welcome to contact us:",
     address: "Gudrunsvej 7, 8220 Brabrand",
   },
+  sv: {
+    heroEyebrow: "Bokning · Bekräftelse",
+    heroLine1: "Tack för din",
+    heroLine2: "bokning.",
+    heroBody:
+      "Tack för att du har bokat en tid hos Kirurgisk klinik Brabrand. Vi ser fram emot att ta emot dig och din familj.",
+    prepPre: "För att du ska kunna komma välförberedd rekommenderar vi att du läser avsnittet ",
+    prepLink: "Förberedelse före omskärelse",
+    prepPost: " på vår webbplats innan din tid.",
+    questions: "Har du frågor dessförinnan är du alltid välkommen att kontakta oss:",
+    address: "Gudrunsvej 7, 8220 Brabrand",
+  },
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -66,11 +78,16 @@ const META = {
     description:
       "Thank you for booking an appointment at Kirurgisk klinik Brabrand. We look forward to welcoming you and your family.",
   },
+  sv: {
+    title: "Tack för din bokning | Kirurgisk klinik Brabrand",
+    description:
+      "Tack för att du har bokat en tid hos Kirurgisk klinik Brabrand. Vi ser fram emot att ta emot dig och din familj.",
+  },
 } as const;
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
   const locale = localeFromPath(location?.pathname ?? "/tak-for-din-booking");
-  const m = locale === "en" ? META.en : META.da;
+  const m = META[locale] ?? META.da;
   if (!loaderData) return [{ title: m.title }];
 
   const { siteUrl } = loaderData;
@@ -97,7 +114,7 @@ export default function TakForDinBooking({ loaderData }: Route.ComponentProps) {
   const { siteUrl } = loaderData;
   const siteName = "Kirurgisk klinik Brabrand";
   const locale: Locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = COPY[locale] ?? COPY.da;
 
   return (
     <div className="flex flex-col min-h-screen">

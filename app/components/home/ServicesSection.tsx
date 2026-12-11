@@ -44,11 +44,24 @@ const T = {
       { index: "04", title: "Preparation", tagline: "Before you arrive", description: "A practical guide with everything you as parents need to be aware of before the appointment — so the day is as calm as possible for you and your child.", age: "For parents", ageLabel: "Guide", href: "/forberedelse-foer-indgrebet" },
     ] as Method[],
   },
+  sv: {
+    h2a: "Valet av metod",
+    h2b: "anpassas efter ert barn.",
+    intro:
+      "Vi använder de metoder som är bäst dokumenterade och mest skonsamma för den aktuella åldersgruppen — och vi rådgiver er om det rätta valet i ett ärligt, klargörande samtal.",
+    readMore: "Läs mer",
+    methods: [
+      { index: "01", title: "Ringmetoden", tagline: "Skonsam för nyfödda och spädbarn", description: "Circumplast® används till de minsta barnen. En särskilt skonsam, suturfri metod som ger förutsägbar läkning och minimal efterbehandling.", age: "0–18 mån.", ageLabel: "Ålder", href: "/omskaering-med-ringmetoden" },
+      { index: "02", title: "Klassisk metod", tagline: "Erfaren, precis, väl beprövad", description: "Vår föredragna metod för större barn. Ingreppet utförs skonsamt under lokalbedövning med fokus på precision och ett lugnt förlopp.", age: "6–11 år", ageLabel: "Ålder", href: "/omskaering-ved-klassisk-metode" },
+      { index: "03", title: "Om omskärelse", tagline: "Metoder, förlopp och full narkos", description: "En översikt över omskärelse av pojkar — metoder, ålder och förlopp. För större barn erbjuder vi även omskärelse under full narkos i trygga miljöer.", age: "Översikt", ageLabel: "Guide", href: "/om-omskaering" },
+      { index: "04", title: "Förberedelse", tagline: "Innan ni kommer", description: "En praktisk guide med allt som ni som föräldrar bör tänka på inför besöket — så att dagen blir så lugn som möjligt för er och barnet.", age: "För föräldrar", ageLabel: "Guide", href: "/forberedelse-foer-indgrebet" },
+    ] as Method[],
+  },
 } as const;
 
 export function ServicesSection() {
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? T.en : T.da;
+  const t = T[locale] ?? T.da;
   const L = (p: string) => localizedHref(p, locale);
 
   return (

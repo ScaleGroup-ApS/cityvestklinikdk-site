@@ -36,11 +36,25 @@ const T = {
     hours1: "By appointment only",
     hours2: "Book online",
   },
+  sv: {
+    h2a: "Boka en tid",
+    h2b: "— i trygga händer.",
+    lead:
+      "Reservera er tid online på några minuter — eller kontakta kliniken direkt för ett förutsättningslöst samtal om förloppet.",
+    book: "Boka tid",
+    write: "Skriv till oss",
+    addressLabel: "Adress",
+    contactLabel: "Kontakt",
+    sendMsg: "Skicka oss ett meddelande",
+    hoursLabel: "Öppettider",
+    hours1: "Endast efter överenskommelse",
+    hours2: "Boka online",
+  },
 } as const;
 
 export function CtaBand() {
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? T.en : T.da;
+  const t = T[locale] ?? T.da;
   const L = (p: string) => localizedHref(p, locale);
 
   return (

@@ -65,6 +65,27 @@ const COPY = {
     metaDescription:
       "Meet the team behind Kirurgisk klinik Brabrand: experienced specialist doctors specialising in circumcision, in modern and safe surroundings in City Vest near Aarhus.",
   },
+  sv: {
+    heroEyebrow: "Om oss · Kirurgisk klinik Brabrand",
+    heroLine1: "Specialläkare med",
+    heroLine2: "många års erfarenhet.",
+    sticker: "Est. 1995 · Brabrand vid Aarhus",
+    statLabels: [
+      "Kirurgisk Klinik Brabrand grundad",
+      "Lyckade ingrepp utförda",
+      "Legitimerade specialläkare",
+    ],
+    aboutP1Rest:
+      " har rötter tillbaka till 1995 och ligger i dag i City Vest i Brabrand vid Aarhus. Kliniken bemannas av legitimerade specialläkare med många års erfarenhet inom omskärelse av spädbarn och pojkar. Vi driver även en avdelning i Taastrup.",
+    aboutP2:
+      "Vi följer danska patientsäkerhetsmyndighetens vägledning om icke-terapeutisk omskärelse av pojkar, och vårt primära mål är att leverera hög kvalitet i behandlingen, så att föräldrar kan känna sig trygga med att låta sin son bli omskuren hos oss.",
+    aboutP3:
+      "Vi lägger stor vikt vid att ge omfattande information till föräldrarna både före, under och efter ingreppet. Det har lett till hög tillfredsställelse och en stark rekommendationsgrad från familjer som har varit i kliniken.",
+    imgAlt: "Kirurgisk klinik Brabrand — kliniken inifrån",
+    metaTitle: "Om Kirurgisk klinik Brabrand | Erfarna läkare i trygga miljöer",
+    metaDescription:
+      "Möt teamet bakom Kirurgisk klinik Brabrand: erfarna specialläkare med inriktning på omskärelse, i moderna och trygga miljöer i City Vest vid Aarhus.",
+  },
 } as const;
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -74,7 +95,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
   const locale = localeFromPath(location?.pathname ?? "/om-os");
-  const m = locale === "en" ? COPY.en : COPY.da;
+  const m = COPY[locale] ?? COPY.da;
   if (!loaderData) return [{ title: m.metaTitle }];
   const { siteUrl } = loaderData;
   const siteName = "Kirurgisk klinik Brabrand";
@@ -98,7 +119,7 @@ export default function OmOs({ loaderData }: Route.ComponentProps) {
   const { siteUrl } = loaderData;
   const siteName = "Kirurgisk klinik Brabrand";
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = COPY[locale] ?? COPY.da;
   const stats = STAT_VALUES.map((value, i) => ({ value, label: t.statLabels[i] }));
 
   return (
