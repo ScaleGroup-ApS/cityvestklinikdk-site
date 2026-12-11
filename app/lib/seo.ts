@@ -158,7 +158,7 @@ export function buildWebsiteJsonLd(siteUrl: string) {
     },
     sameAs: [
       "https://dk.trustpilot.com/review/cityvestklinik.dk",
-      "https://www.google.com/maps/place/Kirurgisk+Klinik+Brabrand",
+      "https://www.google.com/maps?cid=18064131746341091630",
     ],
   };
 }
