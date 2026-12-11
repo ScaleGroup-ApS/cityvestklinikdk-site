@@ -1,6 +1,6 @@
 import type { Route } from "./+types/om-omskaering";
 import { motion } from "framer-motion";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { Header } from "~/components/Header";
 import { Footer } from "~/components/Footer";
 import { JsonLd } from "~/components/JsonLd";
@@ -10,60 +10,133 @@ import { SubpageHero } from "~/components/shared/SubpageHero";
 import { ContentSection } from "~/components/shared/ContentSection";
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
-import { buildMeta, buildWebsiteJsonLd, getSiteUrl } from "~/lib/seo";
+import { buildAltLinks, buildMeta, buildWebsiteJsonLd, getSiteUrl, localeUrl } from "~/lib/seo";
+import { localeFromPath, OG_LOCALE } from "~/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-const METHOD_CARDS = [
-  {
-    to: "/forberedelse-foer-indgrebet",
-    title: "Forberedelse inden omskæring",
-    desc: "Læs hvad I skal medbringe og hvordan I forbereder jeres barn.",
+// All visible copy for this page, per locale. Danish is unchanged; English is
+// the reviewed clinical translation. The component reads the active locale from
+// the URL (see app/lib/i18n.ts).
+const COPY = {
+  da: {
+    heroEyebrow: "Omskæring · Information & metoder",
+    heroHead1: "Rituel",
+    heroHead2: "drengeomskæring.",
+    heroBody:
+      "Omskæring er en årtusindegammel skik i mange kulturer og religioner. Der kan være kulturelle, religiøse eller medicinske årsager til, at forældre vælger at lade deres drengebørn omskære.",
+    p1: "Omskæring af drengebørn er omdiskuteret. Styrelsen for Patientsikkerhed har i 2020 udgivet en omfattende rapport, der belyser mange aspekter af omskæring, herunder gavnlige sundhedsmæssige effekter samt en opgørelse af komplikationer ved omskæring.",
+    p2: "Omskæring af drengebørn er lovligt, når det foretages af en autoriseret læge og ifølge gældende regler på området. Omskæring er ulovligt, når det foretages af en ikke-autoriseret fagperson i en ikke-registreret klinik eller i private hjem.",
+    p3: "På Kirurgisk klinik Brabrand udføres omskæring af drengebørn med enten ringmetoden eller den klassiske metode.",
+    pullQuote:
+      "Sikkerhed, tryghed og professionel behandling er altid vores førsteprioritet.",
+    cardsEyebrow: "Metoder & forberedelse",
+    cardsHead1: "Læs mere om",
+    cardsHead2: "jeres muligheder.",
+    readMore: "Læs mere",
+    cards: [
+      {
+        to: "/forberedelse-foer-indgrebet",
+        title: "Forberedelse inden omskæring",
+        desc: "Læs hvad I skal medbringe og hvordan I forbereder jeres barn.",
+      },
+      {
+        to: "/omskaering-ved-klassisk-metode",
+        title: "Klassisk metode",
+        desc: "Information om bedøvelse, procedure, efterforløb og komplikationer.",
+      },
+      {
+        to: "/omskaering-med-ringmetoden",
+        title: "Ringmetoden",
+        desc: "Læs om Circumplast®, forløb, heling og forholdsregler.",
+      },
+      {
+        to: "/priser",
+        title: "Fuld bedøvelse eller sedation",
+        desc: "Mulighed for omskæring under narkose for relevante aldersgrupper — se priser og forløb.",
+      },
+    ],
+    metaTitle: "Omskæring i Danmark | Professionelle procedurer hos Kirurgisk klinik Brabrand",
+    metaDescription:
+      "Læs om omskæring i Danmark: metoder, sikkerhed og forløb. Kirurgisk klinik Brabrand udfører professionel omskæring med flere valg af procedure.",
   },
-  {
-    to: "/omskaering-ved-klassisk-metode",
-    title: "Klassisk metode",
-    desc: "Information om bedøvelse, procedure, efterforløb og komplikationer.",
+  en: {
+    heroEyebrow: "Circumcision · Information & methods",
+    heroHead1: "Ritual",
+    heroHead2: "circumcision for boys.",
+    heroBody:
+      "Circumcision is an age-old custom in many cultures and religions. There can be cultural, religious or medical reasons why parents choose to have their sons circumcised.",
+    p1: "Circumcision of boys is debated. In 2020 the Danish Patient Safety Authority published a comprehensive report examining many aspects of circumcision, including beneficial health effects as well as an assessment of complications associated with circumcision.",
+    p2: "Circumcision of boys is legal when performed by an authorised doctor and in accordance with the applicable rules in this field. Circumcision is illegal when performed by a non-authorised practitioner in an unregistered clinic or in private homes.",
+    p3: "At Kirurgisk klinik Brabrand, circumcision of boys is performed using either the ring method or the classic method.",
+    pullQuote:
+      "Safety, reassurance and professional care are always our first priority.",
+    cardsEyebrow: "Methods & preparation",
+    cardsHead1: "Read more about",
+    cardsHead2: "your options.",
+    readMore: "Read more",
+    cards: [
+      {
+        to: "/forberedelse-foer-indgrebet",
+        title: "Preparation before circumcision",
+        desc: "Read what to bring and how to prepare your child.",
+      },
+      {
+        to: "/omskaering-ved-klassisk-metode",
+        title: "Classic method",
+        desc: "Information about anaesthesia, the procedure, aftercare and complications.",
+      },
+      {
+        to: "/omskaering-med-ringmetoden",
+        title: "The Ring method",
+        desc: "Read about Circumplast®, the process, healing and precautions.",
+      },
+      {
+        to: "/priser",
+        title: "General anaesthesia or sedation",
+        desc: "The option of circumcision under general anaesthesia for relevant age groups — see prices and process.",
+      },
+    ],
+    metaTitle: "Circumcision in Denmark | Professional procedures at Kirurgisk klinik Brabrand",
+    metaDescription:
+      "Read about circumcision in Denmark: methods, safety and the process. Kirurgisk klinik Brabrand performs professional circumcision with several procedure options.",
   },
-  {
-    to: "/omskaering-med-ringmetoden",
-    title: "Ringmetoden",
-    desc: "Læs om Circumplast®, forløb, heling og forholdsregler.",
-  },
-  {
-    to: "/priser",
-    title: "Fuld bedøvelse eller sedation",
-    desc: "Mulighed for omskæring under narkose for relevante aldersgrupper — se priser og forløb.",
-  },
-];
+} as const;
 
 export async function loader({ request }: Route.LoaderArgs) {
   const siteUrl = getSiteUrl(request);
   return { siteUrl };
 }
 
-export function meta({ loaderData }: Route.MetaArgs) {
-  if (!loaderData) return [{ title: "Omskæring i Danmark | Professionelle procedurer hos Kirurgisk klinik Brabrand" }];
+export function meta({ loaderData, location }: Route.MetaArgs) {
+  const locale = localeFromPath(location?.pathname ?? "/om-omskaering");
+  const m = locale === "en" ? COPY.en : COPY.da;
+  if (!loaderData) return [{ title: m.metaTitle }];
+
   const { siteUrl } = loaderData;
   const siteName = "Kirurgisk klinik Brabrand";
+  const pageUrl = localeUrl(siteUrl, "/om-omskaering", locale);
+
   return [
     ...buildMeta({
-      title: `Omskæring i Danmark | Professionelle procedurer hos ${siteName}`,
-      description:
-        "Læs om omskæring i Danmark: metoder, sikkerhed og forløb. Kirurgisk klinik Brabrand udfører professionel omskæring med flere valg af procedure.",
-      url: `${siteUrl}/om-omskaering`,
+      title: m.metaTitle,
+      description: m.metaDescription,
+      url: pageUrl,
       siteName,
       siteUrl,
       type: "website",
-      locale: "da_DK",
+      locale: OG_LOCALE[locale],
     }),
-    { tagName: "link", rel: "canonical", href: `${siteUrl}/om-omskaering` },
+    { tagName: "link", rel: "canonical", href: pageUrl },
+    ...buildAltLinks(siteUrl, "/om-omskaering"),
   ];
 }
 
 export default function Omskaering({ loaderData }: Route.ComponentProps) {
   const { siteUrl } = loaderData;
   const siteName = "Kirurgisk klinik Brabrand";
+  const locale = localeFromPath(useLocation().pathname);
+  const t = locale === "en" ? COPY.en : COPY.da;
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -72,19 +145,19 @@ export default function Omskaering({ loaderData }: Route.ComponentProps) {
 
       <main className="flex-1">
         <SubpageHero
-          eyebrow="Omskæring · Information & metoder"
+          eyebrow={t.heroEyebrow}
           headline={
             <>
               <AnimatedWords
                 as="span"
-                text="Rituel"
+                text={t.heroHead1}
                 className="block"
                 delay={0.1}
               />
               <span className="relative inline-block">
                 <AnimatedWords
                   as="span"
-                  text="drengeomskæring."
+                  text={t.heroHead2}
                   className="font-display italic font-light"
                   delay={0.25}
                 />
@@ -95,7 +168,7 @@ export default function Omskaering({ loaderData }: Route.ComponentProps) {
               </span>
             </>
           }
-          body="Omskæring er en årtusindegammel skik i mange kulturer og religioner. Der kan være kulturelle, religiøse eller medicinske årsager til, at forældre vælger at lade deres drengebørn omskære."
+          body={t.heroBody}
         />
 
         {/* Content */}
@@ -109,10 +182,7 @@ export default function Omskaering({ loaderData }: Route.ComponentProps) {
                 transition={{ duration: 0.8, ease: EASE }}
                 className="text-[17px] leading-[1.8] text-[color:var(--color-text-muted)]"
               >
-                Omskæring af drengebørn er omdiskuteret. Styrelsen for Patientsikkerhed har
-                i 2020 udgivet en omfattende rapport, der belyser mange aspekter af
-                omskæring, herunder gavnlige sundhedsmæssige effekter samt en opgørelse af
-                komplikationer ved omskæring.
+                {t.p1}
               </motion.p>
               <motion.p
                 initial={{ opacity: 0, y: 24 }}
@@ -121,10 +191,7 @@ export default function Omskaering({ loaderData }: Route.ComponentProps) {
                 transition={{ duration: 0.8, ease: EASE, delay: 0.08 }}
                 className="text-[17px] leading-[1.8] text-[color:var(--color-text-muted)]"
               >
-                Omskæring af drengebørn er lovligt, når det foretages af en autoriseret læge
-                og ifølge gældende regler på området. Omskæring er ulovligt, når det
-                foretages af en ikke-autoriseret fagperson i en ikke-registreret klinik eller
-                i private hjem.
+                {t.p2}
               </motion.p>
               <motion.p
                 initial={{ opacity: 0, y: 24 }}
@@ -133,8 +200,7 @@ export default function Omskaering({ loaderData }: Route.ComponentProps) {
                 transition={{ duration: 0.8, ease: EASE, delay: 0.16 }}
                 className="text-[17px] leading-[1.8] text-[color:var(--color-text-muted)]"
               >
-                På Kirurgisk klinik Brabrand udføres omskæring af drengebørn med enten
-                ringmetoden eller den klassiske metode.
+                {t.p3}
               </motion.p>
             </div>
 
@@ -147,7 +213,7 @@ export default function Omskaering({ loaderData }: Route.ComponentProps) {
             >
               <div className="card-ivory p-8 rounded-[1.25rem] border-l-4 border-l-[color:var(--color-accent-warm)]">
                 <p className="font-display italic font-light text-[clamp(1.25rem,2.5vw,1.75rem)] leading-[1.4] text-[color:var(--color-ink)]">
-                  Sikkerhed, tryghed og professionel behandling er altid vores førsteprioritet.
+                  {t.pullQuote}
                 </p>
               </div>
             </motion.div>
@@ -163,18 +229,18 @@ export default function Omskaering({ loaderData }: Route.ComponentProps) {
             transition={{ duration: 0.7, ease: EASE }}
             className="eyebrow mb-4"
           >
-            Metoder & forberedelse
+            {t.cardsEyebrow}
           </motion.p>
           <h2 className="display-xl text-[color:var(--color-ink)] mb-14">
             <AnimatedWords
               as="span"
               mode="inView"
-              text="Læs mere om"
+              text={t.cardsHead1}
               className="block"
             />
             <span className="relative inline-block">
               <span className="font-display italic font-light">
-                jeres muligheder.
+                {t.cardsHead2}
               </span>
               <HandDrawnUnderline
                 className="absolute left-0 right-0 -bottom-1 w-full h-3"
@@ -185,7 +251,7 @@ export default function Omskaering({ loaderData }: Route.ComponentProps) {
           </h2>
 
           <div className="grid md:grid-cols-2 border border-[color:var(--color-border)] rounded-[1.25rem] overflow-hidden">
-            {METHOD_CARDS.map((card, i) => (
+            {t.cards.map((card, i) => (
               <motion.div
                 key={card.to}
                 initial={{ opacity: 0, y: 30 }}
@@ -211,7 +277,7 @@ export default function Omskaering({ loaderData }: Route.ComponentProps) {
                     {card.desc}
                   </p>
                   <span className="inline-flex items-center gap-2 mt-5 text-[14px] font-medium text-[color:var(--color-ink)] group-hover:text-[color:var(--color-accent-warm-soft)] transition-colors duration-500">
-                    Læs mere
+                    {t.readMore}
                     <svg className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M5 12h14M13 6l6 6-6 6" />
                     </svg>

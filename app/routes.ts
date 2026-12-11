@@ -7,6 +7,22 @@ import { type RouteConfig, index, route } from "@react-router/dev/routes";
 const EN_PAGES: Array<[path: string, file: string]> = [
   ["en", "routes/en.index.tsx"], // the `/en` home
   ["en/priser", "routes/en.priser.tsx"],
+  ["en/om-omskaering", "routes/en.om-omskaering.tsx"],
+  ["en/omskaering-ved-klassisk-metode", "routes/en.omskaering-ved-klassisk-metode.tsx"],
+  ["en/omskaering-med-ringmetoden", "routes/en.omskaering-med-ringmetoden.tsx"],
+  ["en/forberedelse-foer-indgrebet", "routes/en.forberedelse-foer-indgrebet.tsx"],
+  ["en/om-os", "routes/en.om-os.tsx"],
+  ["en/faq", "routes/en.faq.tsx"],
+  ["en/find-os", "routes/en.find-os.tsx"],
+  ["en/booking", "routes/en.booking.tsx"],
+  ["en/kontakt", "routes/en.kontakt.tsx"],
+  ["en/privatlivspolitik", "routes/en.privatlivspolitik.tsx"],
+  ["en/cookiepolitik", "routes/en.cookiepolitik.tsx"],
+  // Utility targets routed under /en but kept OUT of EN_READY (noindex) — so the
+  // switcher/nav never links to them, but a direct /en submit/confirmation works.
+  ["en/kontakt-send", "routes/en.kontakt-send.tsx"],
+  ["en/tak-for-din-besked", "routes/en.tak-for-din-besked.tsx"],
+  ["en/tak-for-din-booking", "routes/en.tak-for-din-booking.tsx"],
 ];
 
 export default [
