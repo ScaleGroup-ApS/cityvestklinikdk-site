@@ -4,12 +4,44 @@
 //
 import { AnimatePresence, motion, useMotionValue, useTransform } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router";
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
+import { localeFromPath } from "~/lib/i18n";
 import { GOOGLE_REVIEWS, GOOGLE_REVIEWS_META } from "~/lib/google-reviews";
 import { TRUSTPILOT_META, TRUSTPILOT_REVIEWS } from "~/lib/trustpilot-reviews";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+// Only the chrome is translated. The review quotes themselves and reviewer
+// names are left verbatim in the language each customer wrote them in —
+// translating genuine testimonials would misrepresent them.
+const UI = {
+  da: {
+    sticker: "Forældre fortæller",
+    h2a: "Ord fra",
+    h2b: "familier",
+    h2c: "der har været hos os.",
+    googleReviews: "Google-anmeldelser",
+    trustpilotReviews: "Trustpilot-anmeldelser",
+    prev: "Forrige anmeldelse",
+    next: "Næste anmeldelse",
+    showReview: (n: number) => `Vis anmeldelse ${n}`,
+    stars: (n: number) => `${n} ud af 5 stjerner`,
+  },
+  en: {
+    sticker: "What parents say",
+    h2a: "Words from",
+    h2b: "families",
+    h2c: "who have been to us.",
+    googleReviews: "Google reviews",
+    trustpilotReviews: "Trustpilot reviews",
+    prev: "Previous review",
+    next: "Next review",
+    showReview: (n: number) => `Show review ${n}`,
+    stars: (n: number) => `${n} out of 5 stars`,
+  },
+} as const;
 
 export type ReviewSource = "google" | "trustpilot";
 
@@ -55,6 +87,7 @@ const REVIEWS: Review[] = Array.from(
 
 
 export function ReviewsSlider({ reviews = REVIEWS }: { reviews?: Review[] }) {
+  const t = localeFromPath(useLocation().pathname) === "en" ? UI.en : UI.da;
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const total = reviews.length;
@@ -127,19 +160,19 @@ export function ReviewsSlider({ reviews = REVIEWS }: { reviews?: Review[] }) {
             <div className="mb-6 flex items-center gap-3">
               <span className="sticker sticker-warm">
                 <span className="text-base leading-none">💬</span>
-                Forældre fortæller
+                {t.sticker}
               </span>
             </div>
             <h2 className="display-xl text-[color:var(--color-ink)] leading-[1.02]">
-              <AnimatedWords as="span" mode="inView" text="Ord fra" className="block" />{" "}
+              <AnimatedWords as="span" mode="inView" text={t.h2a} className="block" />{" "}
               <span className="relative inline-block">
-                <span className="font-display italic font-light">familier</span>
+                <span className="font-display italic font-light">{t.h2b}</span>
                 <HandDrawnUnderline
                   className="absolute left-0 right-0 -bottom-1 w-full h-3"
                   delay={0.7}
                 />
               </span>{" "}
-              der har været hos os.
+              {t.h2c}
             </h2>
 
             {/* Source meta — Google + Trustpilot aggregates */}
@@ -156,10 +189,10 @@ export function ReviewsSlider({ reviews = REVIEWS }: { reviews?: Review[] }) {
                     <span className="font-display text-3xl font-light text-[color:var(--color-ink)]">
                       {GOOGLE_REVIEWS_META.averageRating.toFixed(1)}
                     </span>
-                    <Stars rating={Math.round(GOOGLE_REVIEWS_META.averageRating)} />
+                    <Stars rating={Math.round(GOOGLE_REVIEWS_META.averageRating)} label={t.stars(Math.round(GOOGLE_REVIEWS_META.averageRating))} />
                   </div>
                   <p className="text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-text-muted)] mt-1">
-                    {GOOGLE_REVIEWS_META.totalReviews} Google-anmeldelser
+                    {GOOGLE_REVIEWS_META.totalReviews} {t.googleReviews}
                   </p>
                 </div>
               </a>
@@ -175,10 +208,10 @@ export function ReviewsSlider({ reviews = REVIEWS }: { reviews?: Review[] }) {
                     <span className="font-display text-3xl font-light text-[color:var(--color-ink)]">
                       {TRUSTPILOT_META.averageRating.toFixed(1)}
                     </span>
-                    <Stars rating={Math.round(TRUSTPILOT_META.averageRating)} />
+                    <Stars rating={Math.round(TRUSTPILOT_META.averageRating)} label={t.stars(Math.round(TRUSTPILOT_META.averageRating))} />
                   </div>
                   <p className="text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-text-muted)] mt-1">
-                    {TRUSTPILOT_META.totalReviews} Trustpilot-anmeldelser
+                    {TRUSTPILOT_META.totalReviews} {t.trustpilotReviews}
                   </p>
                 </div>
               </a>
@@ -191,7 +224,7 @@ export function ReviewsSlider({ reviews = REVIEWS }: { reviews?: Review[] }) {
                   pause();
                   prev();
                 }}
-                aria-label="Forrige anmeldelse"
+                aria-label={t.prev}
                 className="group inline-flex items-center justify-center w-11 h-11 rounded-full border border-[color:var(--color-border-strong)] hover:bg-[color:var(--color-ink)] hover:text-white transition-colors"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="w-4 h-4">
@@ -203,7 +236,7 @@ export function ReviewsSlider({ reviews = REVIEWS }: { reviews?: Review[] }) {
                   pause();
                   next();
                 }}
-                aria-label="Næste anmeldelse"
+                aria-label={t.next}
                 className="group inline-flex items-center justify-center w-11 h-11 rounded-full border border-[color:var(--color-border-strong)] hover:bg-[color:var(--color-ink)] hover:text-white transition-colors"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="w-4 h-4">
@@ -261,7 +294,7 @@ export function ReviewsSlider({ reviews = REVIEWS }: { reviews?: Review[] }) {
                 {/* Source badge */}
                 <div className="mb-6 flex items-center gap-3">
                   <SourceBadge source={r.source} />
-                  <Stars rating={r.rating} />
+                  <Stars rating={r.rating} label={t.stars(r.rating)} />
                   {r.date && (
                     <span className="text-[11px] uppercase tracking-[0.24em] text-[color:var(--color-text-muted)]">
                       {r.date}
@@ -297,7 +330,7 @@ export function ReviewsSlider({ reviews = REVIEWS }: { reviews?: Review[] }) {
                     pause();
                     goTo(idx);
                   }}
-                  aria-label={`Vis anmeldelse ${idx + 1}`}
+                  aria-label={t.showReview(idx + 1)}
                   className="group flex items-center"
                 >
                   <span
@@ -320,9 +353,9 @@ export function ReviewsSlider({ reviews = REVIEWS }: { reviews?: Review[] }) {
   );
 }
 
-function Stars({ rating }: { rating: number }) {
+function Stars({ rating, label }: { rating: number; label: string }) {
   return (
-    <span className="inline-flex items-center gap-0.5" aria-label={`${rating} ud af 5 stjerner`}>
+    <span className="inline-flex items-center gap-0.5" aria-label={label}>
       {Array.from({ length: 5 }).map((_, i) => (
         <svg
           key={i}

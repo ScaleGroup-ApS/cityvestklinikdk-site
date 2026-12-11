@@ -4,6 +4,7 @@
  */
 import type { Route } from "./+types/find-os";
 import { motion } from "framer-motion";
+import { useLocation } from "react-router";
 import { Header } from "~/components/Header";
 import { Footer } from "~/components/Footer";
 import { JsonLd } from "~/components/JsonLd";
@@ -13,44 +14,99 @@ import { SubpageHero } from "~/components/shared/SubpageHero";
 import { ContentSection } from "~/components/shared/ContentSection";
 import { ReviewsSlider } from "~/components/ReviewsSlider";
 import { CtaBand } from "~/components/home/CtaBand";
-import { buildMeta, buildWebsiteJsonLd, getSiteUrl } from "~/lib/seo";
+import { buildAltLinks, buildMeta, buildWebsiteJsonLd, getSiteUrl, localeUrl } from "~/lib/seo";
+import { localeFromPath, OG_LOCALE } from "~/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const SITE_NAME = "Kirurgisk klinik Brabrand";
 
-const FACTS: Array<{ label: string; value: string }> = [
-  { label: "Adresse", value: "Gudrunsvej 7, 8220 Brabrand" },
-  { label: "Område", value: "City Vest · Brabrand ved Aarhus" },
-  { label: "Telefon", value: "20 76 35 16" },
-  { label: "E-mail", value: "info@cityvestklinik.dk" },
-  { label: "Åbningstid", value: "Kun efter aftale — book online" },
-];
+// Address, phone and email are byte-identical across languages — only the
+// surrounding labels and prose localise.
+const ADDRESS = "Gudrunsvej 7, 8220 Brabrand";
+const PHONE = "20 76 35 16";
+const EMAIL = "info@cityvestklinik.dk";
+
+const COPY = {
+  da: {
+    heroEyebrow: "Find os · City Vest, Brabrand",
+    heroLine1: "Sådan finder",
+    heroLine2: "I os.",
+    heroBody:
+      "Klinikken ligger i City Vest i Brabrand ved Aarhus. Her finder I adresse, kort og praktisk information, så jeres besøg bliver så let som muligt.",
+    factAddress: "Adresse",
+    factArea: "Område",
+    factPhone: "Telefon",
+    factEmail: "E-mail",
+    factHours: "Åbningstid",
+    areaValue: "City Vest · Brabrand ved Aarhus",
+    hoursValue: "Kun efter aftale — book online",
+    transport:
+      "Der er gode parkeringsmuligheder ved City Vest. Kommer I med offentlig transport, er der bus- og letbaneforbindelser til Brabrand og City Vest.",
+    mapTitle: "Kort over Kirurgisk klinik Brabrand",
+    metaTitle: "Find os | Kirurgisk klinik Brabrand",
+    metaDescription:
+      "Find vej til Kirurgisk klinik Brabrand på Gudrunsvej 7 i City Vest, Brabrand ved Aarhus. Se kort, parkering og transportmuligheder.",
+  },
+  en: {
+    heroEyebrow: "Find us · City Vest, Brabrand",
+    heroLine1: "How to find",
+    heroLine2: "us.",
+    heroBody:
+      "The clinic is located in City Vest in Brabrand near Aarhus. Here you will find the address, map and practical information to make your visit as easy as possible.",
+    factAddress: "Address",
+    factArea: "Area",
+    factPhone: "Phone",
+    factEmail: "Email",
+    factHours: "Opening hours",
+    areaValue: "City Vest · Brabrand near Aarhus",
+    hoursValue: "By appointment only — book online",
+    transport:
+      "There is good parking at City Vest. If you arrive by public transport, there are bus and light-rail connections to Brabrand and City Vest.",
+    mapTitle: "Map of Kirurgisk klinik Brabrand",
+    metaTitle: "Find us | Kirurgisk klinik Brabrand",
+    metaDescription:
+      "Find your way to Kirurgisk klinik Brabrand at Gudrunsvej 7 in City Vest, Brabrand near Aarhus. See the map, parking and transport options.",
+  },
+} as const;
 
 export async function loader({ request }: Route.LoaderArgs) {
   const siteUrl = getSiteUrl(request);
   return { siteUrl };
 }
 
-export function meta({ loaderData }: Route.MetaArgs) {
-  if (!loaderData) return [{ title: "Find os | Kirurgisk klinik Brabrand" }];
+export function meta({ loaderData, location }: Route.MetaArgs) {
+  const locale = localeFromPath(location?.pathname ?? "/find-os");
+  const t = locale === "en" ? COPY.en : COPY.da;
+  if (!loaderData) return [{ title: t.metaTitle }];
   const { siteUrl } = loaderData;
+  const pageUrl = localeUrl(siteUrl, "/find-os", locale);
   return [
     ...buildMeta({
-      title: "Find os | Kirurgisk klinik Brabrand",
-      description:
-        "Find vej til Kirurgisk klinik Brabrand på Gudrunsvej 7 i City Vest, Brabrand ved Aarhus. Se kort, parkering og transportmuligheder.",
-      url: `${siteUrl}/find-os`,
+      title: t.metaTitle,
+      description: t.metaDescription,
+      url: pageUrl,
       siteName: SITE_NAME,
       siteUrl,
       type: "website",
-      locale: "da_DK",
+      locale: OG_LOCALE[locale],
     }),
-    { tagName: "link", rel: "canonical", href: `${siteUrl}/find-os` },
+    { tagName: "link", rel: "canonical", href: pageUrl },
+    ...buildAltLinks(siteUrl, "/find-os"),
   ];
 }
 
 export default function FindOs({ loaderData }: Route.ComponentProps) {
   const { siteUrl } = loaderData;
+  const locale = localeFromPath(useLocation().pathname);
+  const t = locale === "en" ? COPY.en : COPY.da;
+
+  const facts: Array<{ kind: "address" | "area" | "phone" | "email" | "hours"; label: string; value: string }> = [
+    { kind: "address", label: t.factAddress, value: ADDRESS },
+    { kind: "area", label: t.factArea, value: t.areaValue },
+    { kind: "phone", label: t.factPhone, value: PHONE },
+    { kind: "email", label: t.factEmail, value: EMAIL },
+    { kind: "hours", label: t.factHours, value: t.hoursValue },
+  ];
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -59,14 +115,14 @@ export default function FindOs({ loaderData }: Route.ComponentProps) {
 
       <main className="flex-1">
         <SubpageHero
-          eyebrow="Find os · City Vest, Brabrand"
+          eyebrow={t.heroEyebrow}
           headline={
             <>
-              <AnimatedWords as="span" text="Sådan finder" className="block" delay={0.1} />
+              <AnimatedWords as="span" text={t.heroLine1} className="block" delay={0.1} />
               <span className="relative inline-block">
                 <AnimatedWords
                   as="span"
-                  text="I os."
+                  text={t.heroLine2}
                   className="font-display italic font-light"
                   delay={0.3}
                 />
@@ -77,7 +133,7 @@ export default function FindOs({ loaderData }: Route.ComponentProps) {
               </span>
             </>
           }
-          body="Klinikken ligger i City Vest i Brabrand ved Aarhus. Her finder I adresse, kort og praktisk information, så jeres besøg bliver så let som muligt."
+          body={t.heroBody}
         />
 
         <ContentSection bg="ivory">
@@ -85,9 +141,9 @@ export default function FindOs({ loaderData }: Route.ComponentProps) {
             {/* Facts */}
             <div className="lg:col-span-4">
               <dl className="space-y-6">
-                {FACTS.map((f, i) => (
+                {facts.map((f, i) => (
                   <motion.div
-                    key={f.label}
+                    key={f.kind}
                     initial={{ opacity: 0, y: 18 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: "-60px" }}
@@ -96,11 +152,11 @@ export default function FindOs({ loaderData }: Route.ComponentProps) {
                   >
                     <dt className="eyebrow mb-2">{f.label}</dt>
                     <dd className="text-[17px] text-[color:var(--color-ink)]">
-                      {f.label === "Telefon" ? (
+                      {f.kind === "phone" ? (
                         <a href="tel:+4520763516" className="animated-link">
                           {f.value}
                         </a>
-                      ) : f.label === "E-mail" ? (
+                      ) : f.kind === "email" ? (
                         <a href="mailto:info@cityvestklinik.dk" className="animated-link">
                           {f.value}
                         </a>
@@ -112,9 +168,7 @@ export default function FindOs({ loaderData }: Route.ComponentProps) {
                 ))}
               </dl>
               <p className="mt-8 text-[15px] leading-[1.8] text-[color:var(--color-text-muted)]">
-                Der er gode parkeringsmuligheder ved City Vest. Kommer I med
-                offentlig transport, er der bus- og letbaneforbindelser til
-                Brabrand og City Vest.
+                {t.transport}
               </p>
             </div>
 
@@ -128,7 +182,7 @@ export default function FindOs({ loaderData }: Route.ComponentProps) {
             >
               <div className="card-elevated overflow-hidden">
                 <iframe
-                  title="Kort over Kirurgisk klinik Brabrand"
+                  title={t.mapTitle}
                   src="https://maps.google.com/maps?q=Gudrunsvej%207%2C%208220%20Brabrand&z=15&output=embed"
                   width="100%"
                   height="460"

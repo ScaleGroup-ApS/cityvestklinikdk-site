@@ -1,6 +1,6 @@
 import type { Route } from "./+types/booking";
 import { motion } from "framer-motion";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { Header } from "~/components/Header";
 import { Footer } from "~/components/Footer";
 import { JsonLd } from "~/components/JsonLd";
@@ -10,53 +10,133 @@ import { SubpageHero } from "~/components/shared/SubpageHero";
 import { ContentSection } from "~/components/shared/ContentSection";
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
-import { buildMeta, buildWebsiteJsonLd, getSiteUrl } from "~/lib/seo";
+import { buildAltLinks, buildMeta, buildWebsiteJsonLd, getSiteUrl, localeUrl } from "~/lib/seo";
+import { localeFromPath, localizedHref, OG_LOCALE, type Locale } from "~/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-const INFO_CARDS = [
-  {
-    title: "Drenge over 10 år",
-    body: "Omskæring af drenge over 10 år eller voksenomskæring kræver kontakt til klinikken inden tidsbestilling.",
+type InfoCard = {
+  title: string;
+  body: string;
+  link?: { to: string; label: string };
+};
+
+const COPY: Record<"da" | "en", {
+  heroEyebrow: string;
+  heroLine1: string;
+  heroLine2: string;
+  heroBody: string;
+  imageAlt: string;
+  infoCards: InfoCard[];
+  bookingEyebrow: string;
+  bookingHeading: string;
+  iframeTitle: string;
+  fallbackPre: string;
+  fallbackLink: string;
+  fallbackPost: string;
+  metaTitle: string;
+  metaDescription: string;
+}> = {
+  da: {
+    heroEyebrow: "Booking · Online tidsbestilling",
+    heroLine1: "Book en",
+    heroLine2: "tid.",
+    heroBody:
+      "Her kan I booke en tid til at få jeres søn omskåret. Vær opmærksom på, at klinikken kun har åbent på bestemte dage.",
+    imageAlt: "Kirurgisk klinik Brabrand — klinikken",
+    infoCards: [
+      {
+        title: "Drenge over 10 år",
+        body: "Omskæring af drenge over 10 år eller voksenomskæring kræver kontakt til klinikken inden tidsbestilling.",
+      },
+      {
+        title: "Læs forberedelse først",
+        body: "Før I bestiller tid, anbefaler vi, at I læser afsnittene om forberedelse inden indgrebet og information om drengeomskæring.",
+        link: { to: "/forberedelse-foer-indgrebet", label: "Læs forberedelse" },
+      },
+      {
+        title: "Afbestilling",
+        body: "Hvis I ikke kan komme, beder vi jer afbestille så tidligt som muligt i bookingmodulet eller skrive til info@cityvestklinik.dk.",
+      },
+    ],
+    bookingEyebrow: "Online booking",
+    bookingHeading: "Vælg en ledig tid",
+    iframeTitle: "Online booking - Kirurgisk klinik Brabrand",
+    fallbackPre: "Hvis booking-vinduet ikke vises, kan du ",
+    fallbackLink: "åbne booking i ny fane",
+    fallbackPost: ".",
+    metaTitle: "Book tid til omskæring hos Kirurgisk klinik Brabrand",
+    metaDescription:
+      "Book tid til omskæring hos Kirurgisk klinik Brabrand i City Vest ved Aarhus. Erfarne speciallæger, trygge rammer og hurtigt svar på din henvendelse.",
   },
-  {
-    title: "Læs forberedelse først",
-    body: "Før I bestiller tid, anbefaler vi, at I læser afsnittene om forberedelse inden indgrebet og information om drengeomskæring.",
-    link: { to: "/forberedelse-foer-indgrebet", label: "Læs forberedelse" },
+  en: {
+    heroEyebrow: "Booking · Online appointments",
+    heroLine1: "Book an",
+    heroLine2: "appointment.",
+    heroBody:
+      "Here you can book an appointment to have your son circumcised. Please note that the clinic is only open on certain days.",
+    imageAlt: "Kirurgisk klinik Brabrand — the clinic",
+    infoCards: [
+      {
+        title: "Boys over 10 years",
+        body: "Circumcision of boys over 10 years of age, or adult circumcision, requires contacting the clinic before booking an appointment.",
+      },
+      {
+        title: "Read the preparation first",
+        body: "Before you book an appointment, we recommend that you read the sections on preparation before the procedure and the information about boys' circumcision.",
+        link: { to: "/forberedelse-foer-indgrebet", label: "Read the preparation" },
+      },
+      {
+        title: "Cancellation",
+        body: "If you are unable to attend, please cancel as early as possible in the booking module or write to info@cityvestklinik.dk.",
+      },
+    ],
+    bookingEyebrow: "Online booking",
+    bookingHeading: "Choose an available time",
+    iframeTitle: "Online booking - Kirurgisk klinik Brabrand",
+    fallbackPre: "If the booking window does not appear, you can ",
+    fallbackLink: "open the booking in a new tab",
+    fallbackPost: ".",
+    metaTitle: "Book an appointment for circumcision at Kirurgisk klinik Brabrand",
+    metaDescription:
+      "Book an appointment for circumcision at Kirurgisk klinik Brabrand in City Vest near Aarhus. Experienced specialist doctors, safe surroundings and a quick reply to your enquiry.",
   },
-  {
-    title: "Afbestilling",
-    body: "Hvis I ikke kan komme, beder vi jer afbestille så tidligt som muligt i bookingmodulet eller skrive til info@cityvestklinik.dk.",
-  },
-];
+};
 
 export async function loader({ request }: Route.LoaderArgs) {
   const siteUrl = getSiteUrl(request);
   return { siteUrl };
 }
 
-export function meta({ loaderData }: Route.MetaArgs) {
-  if (!loaderData) return [{ title: "Book tid til omskæring hos Kirurgisk klinik Brabrand" }];
+export function meta({ loaderData, location }: Route.MetaArgs) {
+  const locale = localeFromPath(location?.pathname ?? "/booking");
+  const t = locale === "en" ? COPY.en : COPY.da;
+  if (!loaderData) return [{ title: t.metaTitle }];
+
   const { siteUrl } = loaderData;
   const siteName = "Kirurgisk klinik Brabrand";
+  const pageUrl = localeUrl(siteUrl, "/booking", locale);
+
   return [
     ...buildMeta({
-      title: `Book tid til omskæring hos ${siteName}`,
-      description:
-        "Book tid til omskæring hos Kirurgisk klinik Brabrand i City Vest ved Aarhus. Erfarne speciallæger, trygge rammer og hurtigt svar på din henvendelse.",
-      url: `${siteUrl}/booking`,
+      title: t.metaTitle,
+      description: t.metaDescription,
+      url: pageUrl,
       siteName,
       siteUrl,
       type: "website",
-      locale: "da_DK",
+      locale: OG_LOCALE[locale],
     }),
-    { tagName: "link", rel: "canonical", href: `${siteUrl}/booking` },
+    { tagName: "link", rel: "canonical", href: pageUrl },
+    ...buildAltLinks(siteUrl, "/booking"),
   ];
 }
 
 export default function Booking({ loaderData }: Route.ComponentProps) {
   const { siteUrl } = loaderData;
   const siteName = "Kirurgisk klinik Brabrand";
+  const locale: Locale = localeFromPath(useLocation().pathname);
+  const t = locale === "en" ? COPY.en : COPY.da;
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -65,19 +145,19 @@ export default function Booking({ loaderData }: Route.ComponentProps) {
 
       <main className="flex-1">
         <SubpageHero
-          eyebrow="Booking · Online tidsbestilling"
+          eyebrow={t.heroEyebrow}
           headline={
             <>
               <AnimatedWords
                 as="span"
-                text="Book en"
+                text={t.heroLine1}
                 className="block"
                 delay={0.1}
               />
               <span className="relative inline-block">
                 <AnimatedWords
                   as="span"
-                  text="tid."
+                  text={t.heroLine2}
                   className="font-display italic font-light"
                   delay={0.25}
                 />
@@ -88,7 +168,7 @@ export default function Booking({ loaderData }: Route.ComponentProps) {
               </span>
             </>
           }
-          body="Her kan I booke en tid til at få jeres søn omskåret. Vær opmærksom på, at klinikken kun har åbent på bestemte dage."
+          body={t.heroBody}
         />
 
         {/* Editorial image */}
@@ -102,7 +182,7 @@ export default function Booking({ loaderData }: Route.ComponentProps) {
           >
             <img
               src="/images/omskaering.jpg"
-              alt="Kirurgisk klinik Brabrand — klinikken"
+              alt={t.imageAlt}
               className="w-full h-[280px] md:h-[420px] object-cover animate-ken-burns"
               loading="lazy"
             />
@@ -112,7 +192,7 @@ export default function Booking({ loaderData }: Route.ComponentProps) {
         {/* Info cards */}
         <ContentSection bg="ivory">
           <div className="grid md:grid-cols-3 gap-5">
-            {INFO_CARDS.map((card, i) => (
+            {t.infoCards.map((card, i) => (
               <motion.div
                 key={card.title}
                 initial={{ opacity: 0, y: 24 }}
@@ -129,7 +209,7 @@ export default function Booking({ loaderData }: Route.ComponentProps) {
                 </p>
                 {card.link && (
                   <Link
-                    to={card.link.to}
+                    to={localizedHref(card.link.to, locale)}
                     className="animated-link text-[color:var(--color-ink)] font-medium text-[15px] mt-4 inline-block"
                   >
                     {card.link.label}
@@ -149,13 +229,13 @@ export default function Booking({ loaderData }: Route.ComponentProps) {
             transition={{ duration: 0.7, ease: EASE }}
             className="eyebrow mb-4"
           >
-            Online booking
+            {t.bookingEyebrow}
           </motion.p>
           <h2 className="display-lg text-[color:var(--color-ink)] mb-10">
             <AnimatedWords
               as="span"
               mode="inView"
-              text="Vælg en ledig tid"
+              text={t.bookingHeading}
               className="block"
             />
           </h2>
@@ -168,7 +248,7 @@ export default function Booking({ loaderData }: Route.ComponentProps) {
           >
             <div className="card-elevated overflow-hidden">
               <iframe
-                title="Online booking - Kirurgisk klinik Brabrand"
+                title={t.iframeTitle}
                 src="https://system.easypractice.net/book/kirurgisk-klinik-brabrand?cookie_fixed=1"
                 width="100%"
                 height="760"
@@ -177,15 +257,16 @@ export default function Booking({ loaderData }: Route.ComponentProps) {
               />
             </div>
             <p className="text-[14px] text-[color:var(--color-text-muted)] mt-4">
-              Hvis booking-vinduet ikke vises, kan du{" "}
+              {t.fallbackPre}
               <a
                 href="https://system.easypractice.net/book/kirurgisk-klinik-brabrand?cookie_fixed=1"
                 target="_blank"
                 rel="noreferrer"
                 className="animated-link text-[color:var(--color-ink)] font-medium"
               >
-                åbne booking i ny fane
-              </a>.
+                {t.fallbackLink}
+              </a>
+              {t.fallbackPost}
             </p>
           </motion.div>
         </ContentSection>

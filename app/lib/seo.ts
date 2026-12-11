@@ -24,6 +24,45 @@ export function getSiteUrl(request: Request): string {
   return `${scheme}://${host || url.host}`;
 }
 
+import { ACTIVE_LOCALES, HTML_LANG, localizePath, type Locale } from "./i18n";
+
+/**
+ * Absolute URL for a Danish page path in a given locale. Danish keeps the
+ * current URLs (`/priser`, `/` → the bare origin); English/Swedish get their
+ * `/en` / `/sv` prefix. The trailing-slash trim only normalises the home page
+ * ("/" → ""), keeping the Danish home canonical exactly the origin, unchanged.
+ */
+export function localeUrl(siteUrl: string, danishPath: string, locale: Locale): string {
+  return (siteUrl + localizePath(danishPath, locale)).replace(/\/+$/, "");
+}
+
+/**
+ * hreflang alternates for a page, keyed off its canonical Danish path
+ * (`/priser`, `/` for the home page, …). Emits one `alternate` per active
+ * locale plus `x-default` → Danish, which tells Google the Danish URL is the
+ * fallback for unmatched languages. Returns link descriptors for React
+ * Router's `meta` export; the route adds its own `canonical` separately so the
+ * existing Danish canonicals stay exactly as they were.
+ */
+export function buildAltLinks(siteUrl: string, danishPath: string) {
+  // The key must be lowercase `hreflang` — React Router renders meta `link`
+  // descriptor keys verbatim, so `hrefLang` would ship an attribute Google does
+  // not recognise.
+  const links = ACTIVE_LOCALES.map((l) => ({
+    tagName: "link" as const,
+    rel: "alternate",
+    hreflang: HTML_LANG[l],
+    href: localeUrl(siteUrl, danishPath, l),
+  }));
+  links.push({
+    tagName: "link" as const,
+    rel: "alternate",
+    hreflang: "x-default",
+    href: localeUrl(siteUrl, danishPath, "da"),
+  });
+  return links;
+}
+
 interface SeoOptions {
   title: string;
   description?: string;
@@ -158,7 +197,7 @@ export function buildWebsiteJsonLd(siteUrl: string) {
     },
     sameAs: [
       "https://dk.trustpilot.com/review/cityvestklinik.dk",
-      "https://www.google.com/maps/place/Kirurgisk+Klinik+Brabrand",
+      "https://www.google.com/maps?cid=18064131746341091630",
     ],
   };
 }

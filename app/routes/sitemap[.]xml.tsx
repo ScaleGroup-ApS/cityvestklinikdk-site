@@ -5,7 +5,8 @@
  * The site is fully code-defined, so routes are enumerated here directly.
  * Paths match the live cityvestklinik.dk slugs (canonical, no trailing slash).
  */
-import { getSiteUrl } from "~/lib/seo";
+import { getSiteUrl, localeUrl } from "~/lib/seo";
+import { ACTIVE_LOCALES, EN_READY, HTML_LANG, pageHasLocale } from "~/lib/i18n";
 import type { Route } from "./+types/sitemap[.]xml";
 
 /** Public, indexable routes with sitemap priority. Keep in sync with app/routes.ts. */
@@ -29,18 +30,35 @@ export async function loader({ request }: Route.LoaderArgs) {
   const siteUrl = getSiteUrl(request);
   const lastmod = new Date().toISOString().split("T")[0];
 
-  const xml = [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...ROUTES.map((r) => {
-      const loc = r.path ? `${siteUrl}/${r.path}` : siteUrl;
-      return `  <url>
+  const urls: string[] = [];
+  for (const r of ROUTES) {
+    const danishPath = r.path ? `/${r.path}` : "/";
+
+    // The language alternates this page offers (da always; en where ready),
+    // plus x-default → Danish. Shared by every language version of the page.
+    const alternates = [
+      ...ACTIVE_LOCALES.filter((l) => pageHasLocale(danishPath, l)).map(
+        (l) => `    <xhtml:link rel="alternate" hreflang="${HTML_LANG[l]}" href="${escapeXml(localeUrl(siteUrl, danishPath, l))}"/>`,
+      ),
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(localeUrl(siteUrl, danishPath, "da"))}"/>`,
+    ].join("\n");
+
+    const entry = (loc: string) => `  <url>
     <loc>${escapeXml(loc)}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>${r.changefreq}</changefreq>
     <priority>${r.priority}</priority>
+${alternates}
   </url>`;
-    }),
+
+    urls.push(entry(localeUrl(siteUrl, danishPath, "da")));
+    if (EN_READY.has(danishPath)) urls.push(entry(localeUrl(siteUrl, danishPath, "en")));
+  }
+
+  const xml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+    ...urls,
     "</urlset>",
   ].join("\n");
 

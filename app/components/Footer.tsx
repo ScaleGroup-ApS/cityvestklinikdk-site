@@ -1,17 +1,93 @@
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { openCookieSettings } from "~/components/CookieConsent";
+import { localeFromPath, localizedHref } from "~/lib/i18n";
 
 interface FooterProps {
   siteName?: string;
   siteDescription?: string;
 }
 
+const UI = {
+  da: {
+    heading1: "Et roligt, professionelt forløb —",
+    heading2: "kun et klik væk.",
+    bookOnline: "Book tid online",
+    writeUs: "Skriv til os",
+    description:
+      "Professionel omskæring af drengebørn i trygge rammer. Vi er autoriserede speciallæger og ligger i City Vest i Brabrand ved Aarhus.",
+    phoneNote:
+      "Kun akutte henvendelser efter omskæring – øvrige spørgsmål bedes sendt på mail.",
+    navHeading: "Navigation",
+    methodsHeading: "Metoder",
+    legalHeading: "Juridisk",
+    cookieSettings: "Cookieindstillinger",
+    rights: "Alle rettigheder forbeholdes.",
+    designedBy: "Designet & udviklet af",
+    nav: [
+      { to: "/", label: "Forside" },
+      { to: "/om-omskaering", label: "Om omskæring" },
+      { to: "/om-os", label: "Om os" },
+      { to: "/faq", label: "FAQ" },
+      { to: "/priser", label: "Priser" },
+      { to: "/find-os", label: "Find os" },
+      { to: "/kontakt", label: "Kontakt" },
+    ],
+    methods: [
+      { to: "/omskaering-ved-klassisk-metode", label: "Klassisk metode" },
+      { to: "/omskaering-med-ringmetoden", label: "Ringmetoden" },
+      { to: "/forberedelse-foer-indgrebet", label: "Forberedelse" },
+    ],
+    legal: [
+      { to: "/privatlivspolitik", label: "Privatlivspolitik" },
+      { to: "/cookiepolitik", label: "Cookie-politik" },
+    ],
+  },
+  en: {
+    heading1: "A calm, professional experience —",
+    heading2: "just a click away.",
+    bookOnline: "Book an appointment online",
+    writeUs: "Write to us",
+    description:
+      "Professional circumcision of boys in safe, caring surroundings. We are authorised medical specialists located in City Vest in Brabrand near Aarhus.",
+    phoneNote:
+      "For urgent enquiries after a circumcision only – please send other questions by email.",
+    navHeading: "Navigation",
+    methodsHeading: "Methods",
+    legalHeading: "Legal",
+    cookieSettings: "Cookie settings",
+    rights: "All rights reserved.",
+    designedBy: "Designed & developed by",
+    nav: [
+      { to: "/", label: "Home" },
+      { to: "/om-omskaering", label: "About circumcision" },
+      { to: "/om-os", label: "About us" },
+      { to: "/faq", label: "FAQ" },
+      { to: "/priser", label: "Prices" },
+      { to: "/find-os", label: "Find us" },
+      { to: "/kontakt", label: "Contact" },
+    ],
+    methods: [
+      { to: "/omskaering-ved-klassisk-metode", label: "Classic method" },
+      { to: "/omskaering-med-ringmetoden", label: "The Ring method" },
+      { to: "/forberedelse-foer-indgrebet", label: "Preparation" },
+    ],
+    legal: [
+      { to: "/privatlivspolitik", label: "Privacy policy" },
+      { to: "/cookiepolitik", label: "Cookie policy" },
+    ],
+  },
+} as const;
+
 export function Footer({
   siteName = "Kirurgisk klinik Brabrand",
   siteDescription,
 }: FooterProps) {
   const year = new Date().getFullYear();
+  const { pathname } = useLocation();
+  const locale = localeFromPath(pathname);
+  const t = locale === "en" ? UI.en : UI.da;
+  const L = (to: string) => localizedHref(to, locale);
 
   return (
     <footer className="relative isolate overflow-hidden bg-[color:var(--color-ink)] text-[color:var(--color-text-on-dark)]">
@@ -40,13 +116,13 @@ export function Footer({
               <AnimatedWords
                 as="span"
                 mode="inView"
-                text="Et roligt, professionelt forløb —"
+                text={t.heading1}
                 className="block"
               />
               <AnimatedWords
                 as="span"
                 mode="inView"
-                text="kun et klik væk."
+                text={t.heading2}
                 className="block font-display italic font-light text-[color:var(--color-accent-warm-soft)]"
                 delay={0.2}
               />
@@ -54,16 +130,16 @@ export function Footer({
           </div>
           <div className="lg:col-span-5 flex lg:justify-end items-end">
             <div className="flex flex-wrap gap-3">
-              <Link to="/booking" className="btn-gradient btn-on-dark">
-                Book tid online
+              <Link to={L("/booking")} className="btn-gradient btn-on-dark">
+                {t.bookOnline}
                 <span className="btn-arrow">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M5 12h14M13 6l6 6-6 6" />
                   </svg>
                 </span>
               </Link>
-              <Link to="/kontakt" className="btn-gradient btn-outline-on-dark">
-                Skriv til os
+              <Link to={L("/kontakt")} className="btn-gradient btn-outline-on-dark">
+                {t.writeUs}
               </Link>
             </div>
           </div>
@@ -72,14 +148,13 @@ export function Footer({
         {/* Columns */}
         <div className="grid grid-cols-2 lg:grid-cols-12 gap-10 pt-16 pb-14">
           <div className="col-span-2 lg:col-span-4">
-            <Link to="/" className="inline-flex items-center">
+            <Link to={L("/")} className="inline-flex items-center">
               <span className="font-display text-2xl text-white leading-none">
                 Kirurgisk klinik Brabrand
               </span>
             </Link>
             <p className="mt-5 text-[14px] leading-[1.8] text-[color:var(--color-text-on-dark-muted)] max-w-xs">
-              {siteDescription ??
-                "Professionel omskæring af drengebørn i trygge rammer. Vi er autoriserede speciallæger og ligger i City Vest i Brabrand ved Aarhus."}
+              {siteDescription ?? t.description}
             </p>
 
             <ul className="mt-8 space-y-3 text-[13px] text-[color:var(--color-text-on-dark)]">
@@ -100,8 +175,7 @@ export function Footer({
                     20 76 35 16
                   </a>
                   <span className="block mt-1 text-[color:var(--color-text-on-dark-muted)]">
-                    Kun akutte henvendelser efter omskæring – øvrige spørgsmål
-                    bedes sendt på mail.
+                    {t.phoneNote}
                   </span>
                 </span>
               </li>
@@ -109,39 +183,36 @@ export function Footer({
           </div>
 
           <div className="lg:col-span-2 lg:col-start-6">
-            <h4 className="eyebrow eyebrow-light mb-5">Navigation</h4>
+            <h4 className="eyebrow eyebrow-light mb-5">{t.navHeading}</h4>
             <ul className="space-y-3">
-              <FooterLink to="/" label="Forside" />
-              <FooterLink to="/om-omskaering" label="Om omskæring" />
-              <FooterLink to="/om-os" label="Om os" />
-              <FooterLink to="/faq" label="FAQ" />
-              <FooterLink to="/priser" label="Priser" />
-              <FooterLink to="/find-os" label="Find os" />
-              <FooterLink to="/kontakt" label="Kontakt" />
+              {t.nav.map((item) => (
+                <FooterLink key={item.to} to={L(item.to)} label={item.label} />
+              ))}
             </ul>
           </div>
 
           <div className="lg:col-span-3">
-            <h4 className="eyebrow eyebrow-light mb-5">Metoder</h4>
+            <h4 className="eyebrow eyebrow-light mb-5">{t.methodsHeading}</h4>
             <ul className="space-y-3">
-              <FooterLink to="/omskaering-ved-klassisk-metode" label="Klassisk metode" />
-              <FooterLink to="/omskaering-med-ringmetoden" label="Ringmetoden" />
-              <FooterLink to="/forberedelse-foer-indgrebet" label="Forberedelse" />
+              {t.methods.map((item) => (
+                <FooterLink key={item.to} to={L(item.to)} label={item.label} />
+              ))}
             </ul>
           </div>
 
           <div className="lg:col-span-2">
-            <h4 className="eyebrow eyebrow-light mb-5">Juridisk</h4>
+            <h4 className="eyebrow eyebrow-light mb-5">{t.legalHeading}</h4>
             <ul className="space-y-3">
-              <FooterLink to="/privatlivspolitik" label="Privatlivspolitik" />
-              <FooterLink to="/cookiepolitik" label="Cookie-politik" />
+              {t.legal.map((item) => (
+                <FooterLink key={item.to} to={L(item.to)} label={item.label} />
+              ))}
               <li>
                 <button
                   type="button"
                   onClick={openCookieSettings}
                   className="animated-link text-[14px] text-[color:var(--color-text-on-dark-muted)] hover:text-white transition-colors text-left"
                 >
-                  Cookieindstillinger
+                  {t.cookieSettings}
                 </button>
               </li>
             </ul>
@@ -151,10 +222,10 @@ export function Footer({
         {/* Bottom bar */}
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pt-8 border-t border-white/10 text-[12px] text-[color:var(--color-text-on-dark-muted)]">
           <p>
-            © {year} {siteName}. Alle rettigheder forbeholdes.
+            © {year} {siteName}. {t.rights}
           </p>
           <p>
-            Designet & udviklet af{" "}
+            {t.designedBy}{" "}
             <a
               href="https://scaleweb.dk"
               target="_blank"

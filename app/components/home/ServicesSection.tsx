@@ -1,8 +1,9 @@
 // app/components/home/ServicesSection.tsx
 import { motion } from "framer-motion";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
+import { localeFromPath, localizedHref } from "~/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -16,50 +17,40 @@ type Method = {
   href: string;
 };
 
-const METHODS: Method[] = [
-  {
-    index: "01",
-    title: "Ringmetoden",
-    tagline: "Skånsom til nyfødte og spædbørn",
-    description:
-      "Circumplast® anvendes til de mindste børn. En særligt skånsom, sutur-fri metode der giver forudsigelig heling og minimal efterbehandling.",
-    age: "0–18 mdr.",
-    ageLabel: "Alder",
-    href: "/omskaering-med-ringmetoden",
+const T = {
+  da: {
+    h2a: "Valget af metode",
+    h2b: "tilpasses jeres barn.",
+    intro:
+      "Vi anvender de metoder, som er bedst dokumenteret og mest skånsomme i den pågældende aldersgruppe — og vi rådgiver jer om det rette valg i en ærlig, afklarende samtale.",
+    readMore: "Læs mere",
+    methods: [
+      { index: "01", title: "Ringmetoden", tagline: "Skånsom til nyfødte og spædbørn", description: "Circumplast® anvendes til de mindste børn. En særligt skånsom, sutur-fri metode der giver forudsigelig heling og minimal efterbehandling.", age: "0–18 mdr.", ageLabel: "Alder", href: "/omskaering-med-ringmetoden" },
+      { index: "02", title: "Klassisk metode", tagline: "Erfaren, præcis, velafprøvet", description: "Vores foretrukne tilgang til større børn. Indgrebet udføres skånsomt i lokalbedøvelse med fokus på præcision og et roligt forløb.", age: "6–11 år", ageLabel: "Alder", href: "/omskaering-ved-klassisk-metode" },
+      { index: "03", title: "Om omskæring", tagline: "Metoder, forløb og fuld bedøvelse", description: "Et overblik over omskæring af drengebørn — metoder, alder og forløb. For større børn tilbyder vi også omskæring i fuld bedøvelse i trygge rammer.", age: "Overblik", ageLabel: "Guide", href: "/om-omskaering" },
+      { index: "04", title: "Forberedelse", tagline: "Før I møder op", description: "En praktisk guide med alt det, I som forældre skal være opmærksomme på inden aftalen — så dagen bliver så rolig som mulig for jer og barnet.", age: "For forældre", ageLabel: "Guide", href: "/forberedelse-foer-indgrebet" },
+    ] as Method[],
   },
-  {
-    index: "02",
-    title: "Klassisk metode",
-    tagline: "Erfaren, præcis, velafprøvet",
-    description:
-      "Vores foretrukne tilgang til større børn. Indgrebet udføres skånsomt i lokalbedøvelse med fokus på præcision og et roligt forløb.",
-    age: "6–11 år",
-    ageLabel: "Alder",
-    href: "/omskaering-ved-klassisk-metode",
+  en: {
+    h2a: "Choosing a method",
+    h2b: "to suit your child.",
+    intro:
+      "We use the methods that are best documented and gentlest for the relevant age group — and we advise you on the right choice in an honest, clarifying conversation.",
+    readMore: "Read more",
+    methods: [
+      { index: "01", title: "The Ring method", tagline: "Gentle for newborns and infants", description: "Circumplast® is used for the youngest children. A particularly gentle, suture-free method that gives predictable healing and minimal aftercare.", age: "0–18 months", ageLabel: "Age", href: "/omskaering-med-ringmetoden" },
+      { index: "02", title: "Classic method", tagline: "Experienced, precise, well-proven", description: "Our preferred approach for older children. The procedure is performed gently under local anaesthesia with a focus on precision and a calm experience.", age: "6–11 years", ageLabel: "Age", href: "/omskaering-ved-klassisk-metode" },
+      { index: "03", title: "About circumcision", tagline: "Methods, process and general anaesthesia", description: "An overview of circumcision for boys — methods, age and process. For older children we also offer circumcision under general anaesthesia in safe surroundings.", age: "Overview", ageLabel: "Guide", href: "/om-omskaering" },
+      { index: "04", title: "Preparation", tagline: "Before you arrive", description: "A practical guide with everything you as parents need to be aware of before the appointment — so the day is as calm as possible for you and your child.", age: "For parents", ageLabel: "Guide", href: "/forberedelse-foer-indgrebet" },
+    ] as Method[],
   },
-  {
-    index: "03",
-    title: "Om omskæring",
-    tagline: "Metoder, forløb og fuld bedøvelse",
-    description:
-      "Et overblik over omskæring af drengebørn — metoder, alder og forløb. For større børn tilbyder vi også omskæring i fuld bedøvelse i trygge rammer.",
-    age: "Overblik",
-    ageLabel: "Guide",
-    href: "/om-omskaering",
-  },
-  {
-    index: "04",
-    title: "Forberedelse",
-    tagline: "Før I møder op",
-    description:
-      "En praktisk guide med alt det, I som forældre skal være opmærksomme på inden aftalen — så dagen bliver så rolig som mulig for jer og barnet.",
-    age: "For forældre",
-    ageLabel: "Guide",
-    href: "/forberedelse-foer-indgrebet",
-  },
-];
+} as const;
 
 export function ServicesSection() {
+  const locale = localeFromPath(useLocation().pathname);
+  const t = locale === "en" ? T.en : T.da;
+  const L = (p: string) => localizedHref(p, locale);
+
   return (
     <section
       id="metoder"
@@ -76,12 +67,12 @@ export function ServicesSection() {
               <AnimatedWords
                 as="span"
                 mode="inView"
-                text="Valget af metode"
+                text={t.h2a}
                 className="block"
               />{" "}
               <span className="relative inline-block">
                 <span className="font-display italic font-light">
-                  tilpasses jeres barn.
+                  {t.h2b}
                 </span>
                 <HandDrawnUnderline
                   className="absolute left-0 right-0 -bottom-1 w-full h-3"
@@ -93,16 +84,14 @@ export function ServicesSection() {
           </div>
           <div className="lg:col-span-4 lg:col-start-9">
             <p className="text-[15px] leading-[1.8] text-[color:var(--color-text-muted)]">
-              Vi anvender de metoder, som er bedst dokumenteret og mest skånsomme
-              i den pågældende aldersgruppe — og vi rådgiver jer om det rette
-              valg i en ærlig, afklarende samtale.
+              {t.intro}
             </p>
           </div>
         </div>
 
         {/* Editorial 2×2 grid with hairline rule */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-[color:var(--color-border)] rounded-[1.5rem] overflow-hidden border border-[color:var(--color-border)]">
-          {METHODS.map((m, i) => (
+          {t.methods.map((m, i) => (
             <motion.div
               key={m.title}
               initial={{ opacity: 0, y: 30 }}
@@ -112,7 +101,7 @@ export function ServicesSection() {
               className="bg-white"
             >
               <Link
-                to={m.href}
+                to={L(m.href)}
                 className="group block h-full p-8 md:p-10 relative overflow-hidden"
               >
                 {/* Hover fill */}
@@ -148,7 +137,7 @@ export function ServicesSection() {
                   </p>
 
                   <span className="mt-10 inline-flex items-center gap-3 text-sm font-semibold text-[color:var(--color-ink)] group-hover:text-white transition-colors duration-500">
-                    Læs mere
+                    {t.readMore}
                     <span className="w-10 h-px bg-current" />
                     <svg
                       className="w-4 h-4 transition-transform duration-500 group-hover:translate-x-1"

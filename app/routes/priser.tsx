@@ -10,7 +10,23 @@ import { ReviewsSlider } from "~/components/ReviewsSlider";
 import { PricingHero } from "~/components/priser/PricingHero";
 import { PricingCards } from "~/components/priser/PricingCards";
 import { CtaBand } from "~/components/home/CtaBand";
-import { buildMeta, buildWebsiteJsonLd, getSiteUrl } from "~/lib/seo";
+import { buildAltLinks, buildMeta, buildWebsiteJsonLd, getSiteUrl, localeUrl } from "~/lib/seo";
+import { localeFromPath, OG_LOCALE } from "~/lib/i18n";
+
+const SITE_NAME = "Kirurgisk klinik Brabrand";
+
+const META = {
+  da: {
+    title: `Priser - ${SITE_NAME}`,
+    description:
+      "Tydelige priser for omskæring — efter alder og metode. Alt inklusive lovpligtig patientforsikring.",
+  },
+  en: {
+    title: `Prices - ${SITE_NAME}`,
+    description:
+      "Clear prices for circumcision — by age and method. Everything including statutory patient insurance.",
+  },
+} as const;
 
 // ── Loader ────────────────────────────────────────────────────────────────────
 
@@ -21,24 +37,26 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 // ── Meta ──────────────────────────────────────────────────────────────────────
 
-export function meta({ loaderData }: Route.MetaArgs) {
-  if (!loaderData) return [{ title: "Priser - Kirurgisk klinik Brabrand" }];
+export function meta({ loaderData, location }: Route.MetaArgs) {
+  const locale = localeFromPath(location?.pathname ?? "/priser");
+  const m = locale === "en" ? META.en : META.da;
+  if (!loaderData) return [{ title: m.title }];
 
   const { siteUrl } = loaderData;
-  const siteName = "Kirurgisk klinik Brabrand";
+  const pageUrl = localeUrl(siteUrl, "/priser", locale);
 
   return [
     ...buildMeta({
-      title: `Priser - ${siteName}`,
-      description:
-        "Tydelige priser for omskæring — efter alder og metode. Alt inklusive lovpligtig patientforsikring.",
-      url: `${siteUrl}/priser`,
-      siteName,
+      title: m.title,
+      description: m.description,
+      url: pageUrl,
+      siteName: SITE_NAME,
       siteUrl,
       type: "website",
-      locale: "da_DK",
+      locale: OG_LOCALE[locale],
     }),
-    { tagName: "link", rel: "canonical", href: `${siteUrl}/priser` },
+    { tagName: "link", rel: "canonical", href: pageUrl },
+    ...buildAltLinks(siteUrl, "/priser"),
   ];
 }
 

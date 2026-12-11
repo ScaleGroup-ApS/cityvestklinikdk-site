@@ -1,5 +1,6 @@
 import type { Route } from "./+types/forberedelse-foer-indgrebet";
 import { motion } from "framer-motion";
+import { useLocation } from "react-router";
 import { Header } from "~/components/Header";
 import { Footer } from "~/components/Footer";
 import { JsonLd } from "~/components/JsonLd";
@@ -9,60 +10,141 @@ import { SubpageHero } from "~/components/shared/SubpageHero";
 import { ContentSection } from "~/components/shared/ContentSection";
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
-import { buildMeta, buildWebsiteJsonLd, getSiteUrl } from "~/lib/seo";
+import { buildAltLinks, buildMeta, buildWebsiteJsonLd, getSiteUrl, localeUrl } from "~/lib/seo";
+import { localeFromPath, OG_LOCALE } from "~/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-const CHECKLIST = [
-  {
-    title: "Tryllecreme",
-    body: "Brugen af tryllecreme sikrer, at barnet ikke føler stikket fra kanylen under lokalbedøvelsen, men det kan stadig opleve en svien og en let spænding, når bedøvelsen sprøjtes ind under huden. Vi anbefaler, at I smører tryllecreme på ca. 45-60 minutter før jeres aftale. Tryllecreme kan købes på apoteket i håndkøb under navnene Emla og Tapin. Det fås både som creme, plaster og som en kombination af creme og plaster. Vi anbefaler at købe det som en kombination af creme og plaster. Påfør et tykt lag rundt om penisroden og dæk det til med det tilhørende plaster. Hvis I bruger creme uden det tilhørende plaster, kan I dække det med husholdningsfilm.",
+// ── Copy ────────────────────────────────────────────────────────────────────
+// Per-page copy keyed by locale; the component reads the active locale from the
+// URL. Danish is byte-identical to the original page.
+const COPY = {
+  da: {
+    heroEyebrow: "Forberedelse · For forældrene",
+    heroHeadline1: "Forbered jer inden",
+    heroHeadline2: "omskæring.",
+    heroBody:
+      "Før I møder op på klinikken, er det vigtigt at læse følgende information for at sikre en bedre oplevelse for jeres søn.",
+    healthReq:
+      "For at sikre et succesfuldt indgreb er det vigtigt, at jeres søn er sund og rask. Hvis jeres barn lider af kendte sygdomme eller lidelser, bedes I kontakte klinikken inden tidsbestilling.",
+    ageSticker: "Anbefalet alder: 2–12 uger",
+    ageQuote:
+      "Vores erfaring viser, at det er bedst at udføre omskæringen, når barnet er mellem 2-12 uger gammelt, hvis barnet ikke er født for tidligt og vejer mindst 3 kg.",
+    ageBody:
+      "Hvis I er i tvivl, bedes I kontakte os inden tidsbestilling. Når barnet er ældre end 12 uger, er der risiko for, at han vil være utryg og urolig under indgrebet, og helingstiden kan være længere. Der vil også være en større risiko for en skjult penis på grund af øget fedtomfang, hvilket vil kræve, at omskæringen udsættes til en senere alder. Hvis I har mistanke om, at jeres søn har en skjult penis, bedes I kontakte klinikken.",
+    checklistEyebrow: "Hvad I skal medbringe",
+    checklistTitle: "Forberedelsestjekliste",
+    checklist: [
+      {
+        title: "Tryllecreme",
+        body: "Brugen af tryllecreme sikrer, at barnet ikke føler stikket fra kanylen under lokalbedøvelsen, men det kan stadig opleve en svien og en let spænding, når bedøvelsen sprøjtes ind under huden. Vi anbefaler, at I smører tryllecreme på ca. 45-60 minutter før jeres aftale. Tryllecreme kan købes på apoteket i håndkøb under navnene Emla og Tapin. Det fås både som creme, plaster og som en kombination af creme og plaster. Vi anbefaler at købe det som en kombination af creme og plaster. Påfør et tykt lag rundt om penisroden og dæk det til med det tilhørende plaster. Hvis I bruger creme uden det tilhørende plaster, kan I dække det med husholdningsfilm.",
+      },
+      {
+        title: "Sukkervand",
+        body: "Til småbørn under 6 måneder anbefaler vi, at I medbringer sukkervand i en sutteflaske. Sukkervand har en dokumenteret smertestillende og beroligende effekt, især til nyfødte, og kan bruges som supplement til lokalbedøvelse både under bedøvelse og under omskæringen. Bland 10 gram sukker i 100 ml forkogt vand for at lave sukkervandet.",
+      },
+      {
+        title: "Modermælk/erstatning",
+        body: "Hvis jeres barn drikker modermælk eller modermælkserstatning fra flaske, bedes I også medbringe dette.",
+      },
+      {
+        title: "Sygesikringskort/CPR-nummer",
+        body: "Husk at medbringe barnets sygesikringskort, hvis I har dette. Hvis I endnu ikke har modtaget det, bedes I medbringe barnets CPR-nummer.",
+      },
+      {
+        title: "Bleer og tøj mm.",
+        body: "Tag ekstra bleer og tøj med til indgrebet i tilfælde af uheld. For store drenge anbefales løst tøj, f.eks. en lang traditionel kjortel.",
+      },
+    ],
+    consentIntro:
+      "Når I ankommer til klinikken, vil den læge, der udfører indgrebet, tage imod jer og informere jer om proceduren, risiciene og de forholdsregler, der skal tages efter omskæringen.",
+    consentQuote:
+      "Begge forældre bør være til stede og give informeret samtykke. Ved delt forældremyndighed, hvor én forælder ikke kan møde op, skal der medbringes samtykkeerklæring.",
+    metaTitle: "Forberedelse inden omskæring | Sådan forbereder du dig på en omskæringsprocedure",
+    metaDescription:
+      "Sådan forbereder du dit barn og dig selv før omskæringen: bedøvelsescreme, påklædning og praktiske råd fra Kirurgisk klinik Brabrand.",
   },
-  {
-    title: "Sukkervand",
-    body: "Til småbørn under 6 måneder anbefaler vi, at I medbringer sukkervand i en sutteflaske. Sukkervand har en dokumenteret smertestillende og beroligende effekt, især til nyfødte, og kan bruges som supplement til lokalbedøvelse både under bedøvelse og under omskæringen. Bland 10 gram sukker i 100 ml forkogt vand for at lave sukkervandet.",
+  en: {
+    heroEyebrow: "Preparation · For the parents",
+    heroHeadline1: "Prepare before",
+    heroHeadline2: "the circumcision.",
+    heroBody:
+      "Before you arrive at the clinic, it is important to read the following information to ensure a better experience for your son.",
+    healthReq:
+      "To ensure a successful procedure, it is important that your son is fit and well. If your child suffers from any known illnesses or conditions, please contact the clinic before booking an appointment.",
+    ageSticker: "Recommended age: 2–12 weeks",
+    ageQuote:
+      "Our experience shows that it is best to perform the circumcision when the child is between 2 and 12 weeks old, provided the child was not born prematurely and weighs at least 3 kg.",
+    ageBody:
+      "If you are in any doubt, please contact us before booking an appointment. Once the child is older than 12 weeks, there is a risk that he will be uneasy and restless during the procedure, and the healing time may be longer. There will also be a greater risk of a concealed penis due to increased fat volume, which will require the circumcision to be postponed to a later age. If you suspect that your son has a concealed penis, please contact the clinic.",
+    checklistEyebrow: "What to bring",
+    checklistTitle: "Preparation checklist",
+    checklist: [
+      {
+        title: "Numbing cream (Tryllecreme)",
+        body: "Using numbing cream ensures that the child does not feel the prick of the needle during the local anaesthetic, but he may still experience a stinging sensation and a slight pressure when the anaesthetic is injected under the skin. We recommend applying the numbing cream about 45–60 minutes before your appointment. Numbing cream can be bought over the counter at the pharmacy under the names Emla and Tapin. It is available as a cream, as a patch, and as a combination of cream and patch. We recommend buying it as a combination of cream and patch. Apply a thick layer around the base of the penis and cover it with the accompanying patch. If you use the cream without the accompanying patch, you can cover it with cling film.",
+      },
+      {
+        title: "Sugar water",
+        body: "For infants under 6 months, we recommend that you bring sugar water in a baby bottle. Sugar water has a documented pain-relieving and calming effect, especially for newborns, and can be used to supplement the local anaesthetic both during the anaesthetic and during the circumcision. Mix 10 grams of sugar in 100 ml of pre-boiled water to make the sugar water.",
+      },
+      {
+        title: "Breast milk/formula",
+        body: "If your child drinks breast milk or infant formula from a bottle, please bring this as well.",
+      },
+      {
+        title: "Health insurance card (sygesikringskort)/CPR number",
+        body: "Remember to bring the child's health insurance card (sygesikringskort) if you have it. If you have not yet received it, please bring the child's CPR number.",
+      },
+      {
+        title: "Nappies and clothing, etc.",
+        body: "Bring extra nappies and clothing for the procedure in case of accidents. For older boys, loose clothing is recommended, for example a long traditional tunic.",
+      },
+    ],
+    consentIntro:
+      "When you arrive at the clinic, the doctor performing the procedure will receive you and inform you about the procedure, the risks and the precautions to be taken after the circumcision.",
+    consentQuote:
+      "Both parents should be present and give informed consent. In the case of shared custody where one parent is unable to attend, a statement of consent must be brought.",
+    metaTitle: "Preparation before circumcision | How to prepare for a circumcision procedure",
+    metaDescription:
+      "How to prepare your child and yourself before the circumcision: numbing cream, clothing and practical advice from Kirurgisk klinik Brabrand.",
   },
-  {
-    title: "Modermælk/erstatning",
-    body: "Hvis jeres barn drikker modermælk eller modermælkserstatning fra flaske, bedes I også medbringe dette.",
-  },
-  {
-    title: "Sygesikringskort/CPR-nummer",
-    body: "Husk at medbringe barnets sygesikringskort, hvis I har dette. Hvis I endnu ikke har modtaget det, bedes I medbringe barnets CPR-nummer.",
-  },
-  {
-    title: "Bleer og tøj mm.",
-    body: "Tag ekstra bleer og tøj med til indgrebet i tilfælde af uheld. For store drenge anbefales løst tøj, f.eks. en lang traditionel kjortel.",
-  },
-];
+} as const;
 
 export async function loader({ request }: Route.LoaderArgs) {
   const siteUrl = getSiteUrl(request);
   return { siteUrl };
 }
 
-export function meta({ loaderData }: Route.MetaArgs) {
-  if (!loaderData) return [{ title: "Forberedelse inden omskæring | Sådan forbereder du dig på en omskæringsprocedure" }];
+export function meta({ loaderData, location }: Route.MetaArgs) {
+  const locale = localeFromPath(location?.pathname ?? "/forberedelse-foer-indgrebet");
+  const t = locale === "en" ? COPY.en : COPY.da;
+  if (!loaderData) return [{ title: t.metaTitle }];
+
   const { siteUrl } = loaderData;
   const siteName = "Kirurgisk klinik Brabrand";
+  const pageUrl = localeUrl(siteUrl, "/forberedelse-foer-indgrebet", locale);
+
   return [
     ...buildMeta({
-      title: "Forberedelse inden omskæring | Sådan forbereder du dig på en omskæringsprocedure",
-      description:
-        "Sådan forbereder du dit barn og dig selv før omskæringen: bedøvelsescreme, påklædning og praktiske råd fra Kirurgisk klinik Brabrand.",
-      url: `${siteUrl}/forberedelse-foer-indgrebet`,
+      title: t.metaTitle,
+      description: t.metaDescription,
+      url: pageUrl,
       siteName,
       siteUrl,
       type: "website",
-      locale: "da_DK",
+      locale: OG_LOCALE[locale],
     }),
-    { tagName: "link", rel: "canonical", href: `${siteUrl}/forberedelse-foer-indgrebet` },
+    { tagName: "link", rel: "canonical", href: pageUrl },
+    ...buildAltLinks(siteUrl, "/forberedelse-foer-indgrebet"),
   ];
 }
 
 export default function Forberedelse({ loaderData }: Route.ComponentProps) {
   const { siteUrl } = loaderData;
   const siteName = "Kirurgisk klinik Brabrand";
+  const locale = localeFromPath(useLocation().pathname);
+  const t = locale === "en" ? COPY.en : COPY.da;
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -71,19 +153,19 @@ export default function Forberedelse({ loaderData }: Route.ComponentProps) {
 
       <main className="flex-1">
         <SubpageHero
-          eyebrow="Forberedelse · For forældrene"
+          eyebrow={t.heroEyebrow}
           headline={
             <>
               <AnimatedWords
                 as="span"
-                text="Forbered jer inden"
+                text={t.heroHeadline1}
                 className="block"
                 delay={0.1}
               />
               <span className="relative inline-block">
                 <AnimatedWords
                   as="span"
-                  text="omskæring."
+                  text={t.heroHeadline2}
                   className="font-display italic font-light"
                   delay={0.3}
                 />
@@ -94,7 +176,7 @@ export default function Forberedelse({ loaderData }: Route.ComponentProps) {
               </span>
             </>
           }
-          body="Før I møder op på klinikken, er det vigtigt at læse følgende information for at sikre en bedre oplevelse for jeres søn."
+          body={t.heroBody}
         />
 
         {/* Timing callout */}
@@ -107,9 +189,7 @@ export default function Forberedelse({ loaderData }: Route.ComponentProps) {
               transition={{ duration: 0.8, ease: EASE }}
               className="text-[17px] leading-[1.8] text-[color:var(--color-text-muted)] mb-10"
             >
-              For at sikre et succesfuldt indgreb er det vigtigt, at jeres søn er sund og
-              rask. Hvis jeres barn lider af kendte sygdomme eller lidelser, bedes I
-              kontakte klinikken inden tidsbestilling.
+              {t.healthReq}
             </motion.p>
 
             <motion.div
@@ -120,12 +200,10 @@ export default function Forberedelse({ loaderData }: Route.ComponentProps) {
               className="flex flex-col md:flex-row md:items-start gap-6"
             >
               <span className="sticker sticker-warm shrink-0">
-                Anbefalet alder: 2–12 uger
+                {t.ageSticker}
               </span>
               <p className="font-display italic font-light text-[clamp(1.5rem,3vw,2rem)] leading-[1.4] text-[color:var(--color-ink)]">
-                Vores erfaring viser, at det er bedst at udføre omskæringen, når barnet
-                er mellem 2-12 uger gammelt, hvis barnet ikke er født for tidligt og vejer
-                mindst 3 kg.
+                {t.ageQuote}
               </p>
             </motion.div>
 
@@ -137,12 +215,7 @@ export default function Forberedelse({ loaderData }: Route.ComponentProps) {
               className="mt-10 space-y-5 text-[17px] leading-[1.8] text-[color:var(--color-text-muted)]"
             >
               <p>
-                Hvis I er i tvivl, bedes I kontakte os inden tidsbestilling. Når barnet er
-                ældre end 12 uger, er der risiko for, at han vil være utryg og urolig under
-                indgrebet, og helingstiden kan være længere. Der vil også være en større
-                risiko for en skjult penis på grund af øget fedtomfang, hvilket vil kræve, at
-                omskæringen udsættes til en senere alder. Hvis I har mistanke om, at jeres søn
-                har en skjult penis, bedes I kontakte klinikken.
+                {t.ageBody}
               </p>
             </motion.div>
           </div>
@@ -157,19 +230,19 @@ export default function Forberedelse({ loaderData }: Route.ComponentProps) {
             transition={{ duration: 0.7, ease: EASE }}
             className="eyebrow mb-4"
           >
-            Hvad I skal medbringe
+            {t.checklistEyebrow}
           </motion.p>
           <h2 className="display-xl text-[color:var(--color-ink)] mb-14">
             <AnimatedWords
               as="span"
               mode="inView"
-              text="Forberedelsestjekliste"
+              text={t.checklistTitle}
               className="block"
             />
           </h2>
 
           <div className="grid md:grid-cols-2 gap-5 mb-5">
-            {CHECKLIST.slice(0, 2).map((item, i) => (
+            {t.checklist.slice(0, 2).map((item, i) => (
               <motion.div
                 key={item.title}
                 initial={{ opacity: 0, y: 30 }}
@@ -191,7 +264,7 @@ export default function Forberedelse({ loaderData }: Route.ComponentProps) {
             ))}
           </div>
           <div className="grid md:grid-cols-3 gap-5">
-            {CHECKLIST.slice(2).map((item, i) => (
+            {t.checklist.slice(2).map((item, i) => (
               <motion.div
                 key={item.title}
                 initial={{ opacity: 0, y: 30 }}
@@ -224,15 +297,11 @@ export default function Forberedelse({ loaderData }: Route.ComponentProps) {
               transition={{ duration: 0.8, ease: EASE }}
             >
               <p className="text-[17px] leading-[1.8] text-[color:var(--color-text-muted)] mb-8">
-                Når I ankommer til klinikken, vil den læge, der udfører indgrebet, tage imod
-                jer og informere jer om proceduren, risiciene og de forholdsregler, der skal
-                tages efter omskæringen.
+                {t.consentIntro}
               </p>
               <div className="card-ivory p-8 rounded-[1.25rem] border-l-4 border-l-[color:var(--color-accent-warm)]">
                 <p className="font-display text-[1.25rem] font-light leading-[1.5] text-[color:var(--color-ink)]">
-                  Begge forældre bør være til stede og give informeret samtykke. Ved delt
-                  forældremyndighed, hvor én forælder ikke kan møde op, skal der medbringes
-                  samtykkeerklæring.
+                  {t.consentQuote}
                 </p>
               </div>
             </motion.div>

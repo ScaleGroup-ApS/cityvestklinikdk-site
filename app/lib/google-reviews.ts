@@ -18,12 +18,11 @@ export interface GoogleReview {
 export const GOOGLE_REVIEWS_META = {
   averageRating: 4.9,
   totalReviews: 44,
-  // Åbner klinikkens Google-listing (med anmeldelser + "Skriv en anmeldelse").
-  // Den tidligere writereview-URL pegede på "YOUR_PLACE_ID" og gav en Google-fejlside.
-  // TODO: udskift med den eksakte deep-link https://www.google.com/maps?cid=<CID>
-  // når Amin/Google Business-profilens Place ID (CID) er kendt — samme mønster som specialklinik.
-  reviewsUrl:
-    "https://www.google.com/maps/search/?api=1&query=Kirurgisk+klinik+Brabrand%2C+Gudrunsvej+7%2C+8220+Brabrand",
+  // Åbner klinikkens egen Google-profil direkte (med anmeldelser + "Skriv en
+  // anmeldelse") via den eksakte CID-deep-link — samme mønster som specialklinik.
+  // CID 18064131746341091630 er verificeret til "Kirurgisk Klinik Brabrand",
+  // Gudrunsvej 7, 8220 (cityvestklinik.dk) via Google Maps-profilen 2026-12-11.
+  reviewsUrl: "https://www.google.com/maps?cid=18064131746341091630",
 };
 
 /**

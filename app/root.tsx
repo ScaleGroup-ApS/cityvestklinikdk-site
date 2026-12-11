@@ -7,10 +7,12 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
 } from "react-router";
 import type { ReactNode } from "react";
 import type { Route } from "./+types/root";
 import { CookieConsent } from "~/components/CookieConsent";
+import { HTML_LANG, localeFromPath } from "~/lib/i18n";
 import "./app.css";
 
 const GOOGLE_FONTS_URL =
@@ -26,8 +28,12 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export function Layout({ children }: { children: ReactNode }) {
+  // The active language follows the URL prefix, so a shared /en/… link renders
+  // with lang="en" on first paint, not a Danish default swapped after hydration.
+  const { pathname } = useLocation();
+
   return (
-    <html lang="da">
+    <html lang={HTML_LANG[localeFromPath(pathname)]}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
