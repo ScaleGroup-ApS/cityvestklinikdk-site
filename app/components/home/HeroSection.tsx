@@ -45,12 +45,30 @@ const T = {
     rating: "4.9 / 5 · 90+ reviews",
     scroll: "Scroll",
   },
+  sv: {
+    status: "Öppet efter överenskommelse",
+    authorised: "Legitimerad läkare · danska patientsäkerhetsmyndigheten",
+    place: "Brabrand · Aarhus",
+    h1a: "Trygghet",
+    h1b: "hela",
+    h1c: "vägen",
+    lead:
+      "Rituell omskärelse av pojkar utförd av legitimerad läkare i lugna, professionella miljöer. Vi vägleder er tryggt genom hela förloppet — med klinisk omsorg, tydlig information och respekt för ert val.",
+    book: "Boka tid",
+    prices: "Se priser",
+    imgAlt: "Kirurgisk klinik Brabrand — kliniken inifrån",
+    chosen: "Hundratals föräldrar har valt oss",
+    documented: "Dokumenterat förlopp · Lagstadgad patientförsäkring",
+    recommended: "Rekommenderas av föräldrar",
+    rating: "4.9 / 5 · 90+ omdömen",
+    scroll: "Scrolla",
+  },
 } as const;
 
 export function HeroSection() {
   const reduce = useReducedMotion();
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? T.en : T.da;
+  const t = T[locale] ?? T.da;
   const L = (p: string) => localizedHref(p, locale);
 
   return (

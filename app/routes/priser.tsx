@@ -26,6 +26,11 @@ const META = {
     description:
       "Clear prices for circumcision — by age and method. Everything including statutory patient insurance.",
   },
+  sv: {
+    title: `Priser - ${SITE_NAME}`,
+    description:
+      "Tydliga priser för omskärelse — efter ålder och metod. Allt inklusive lagstadgad patientförsäkring.",
+  },
 } as const;
 
 // ── Loader ────────────────────────────────────────────────────────────────────
@@ -39,7 +44,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
   const locale = localeFromPath(location?.pathname ?? "/priser");
-  const m = locale === "en" ? META.en : META.da;
+  const m = META[locale] ?? META.da;
   if (!loaderData) return [{ title: m.title }];
 
   const { siteUrl } = loaderData;

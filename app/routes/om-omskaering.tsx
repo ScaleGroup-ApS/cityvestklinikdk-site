@@ -101,6 +101,47 @@ const COPY = {
     metaDescription:
       "Read about circumcision in Denmark: methods, safety and the process. Kirurgisk klinik Brabrand performs professional circumcision with several procedure options.",
   },
+  sv: {
+    heroEyebrow: "Omskärelse · Information & metoder",
+    heroHead1: "Rituell",
+    heroHead2: "omskärelse av pojkar.",
+    heroBody:
+      "Omskärelse är en årtusenden gammal sedvänja i många kulturer och religioner. Det kan finnas kulturella, religiösa eller medicinska skäl till att föräldrar väljer att låta sina pojkar omskäras.",
+    p1: "Omskärelse av pojkar är omdiskuterad. Danska patientsäkerhetsmyndigheten publicerade 2020 en omfattande rapport som belyser många aspekter av omskärelse, däribland gynnsamma hälsoeffekter samt en sammanställning av komplikationer vid omskärelse.",
+    p2: "Omskärelse av pojkar är lagligt när det utförs av en legitimerad läkare och enligt gällande regler på området. Omskärelse är olagligt när det utförs av en icke-legitimerad yrkesperson på en oregistrerad klinik eller i privata hem.",
+    p3: "På Kirurgisk klinik Brabrand utförs omskärelse av pojkar med antingen ringmetoden eller den klassiska metoden.",
+    pullQuote:
+      "Säkerhet, trygghet och professionell behandling är alltid vår första prioritet.",
+    cardsEyebrow: "Metoder & förberedelse",
+    cardsHead1: "Läs mer om",
+    cardsHead2: "era möjligheter.",
+    readMore: "Läs mer",
+    cards: [
+      {
+        to: "/forberedelse-foer-indgrebet",
+        title: "Förberedelse inför omskärelse",
+        desc: "Läs vad ni ska ta med och hur ni förbereder ert barn.",
+      },
+      {
+        to: "/omskaering-ved-klassisk-metode",
+        title: "Klassisk metod",
+        desc: "Information om bedövning, procedur, efterförlopp och komplikationer.",
+      },
+      {
+        to: "/omskaering-med-ringmetoden",
+        title: "Ringmetoden",
+        desc: "Läs om Circumplast®, förlopp, läkning och försiktighetsåtgärder.",
+      },
+      {
+        to: "/priser",
+        title: "Full narkos eller sedering",
+        desc: "Möjlighet till omskärelse under narkos för relevanta åldersgrupper — se priser och förlopp.",
+      },
+    ],
+    metaTitle: "Omskärelse i Danmark | Professionella ingrepp hos Kirurgisk klinik Brabrand",
+    metaDescription:
+      "Läs om omskärelse i Danmark: metoder, säkerhet och förlopp. Kirurgisk klinik Brabrand utför professionell omskärelse med flera val av procedur.",
+  },
 } as const;
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -110,7 +151,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
   const locale = localeFromPath(location?.pathname ?? "/om-omskaering");
-  const m = locale === "en" ? COPY.en : COPY.da;
+  const m = COPY[locale] ?? COPY.da;
   if (!loaderData) return [{ title: m.metaTitle }];
 
   const { siteUrl } = loaderData;
@@ -136,7 +177,7 @@ export default function Omskaering({ loaderData }: Route.ComponentProps) {
   const { siteUrl } = loaderData;
   const siteName = "Kirurgisk klinik Brabrand";
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = COPY[locale] ?? COPY.da;
 
   return (
     <div className="flex flex-col min-h-screen">

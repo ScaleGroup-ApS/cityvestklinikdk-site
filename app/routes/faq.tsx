@@ -41,6 +41,18 @@ const COPY = {
       "Here you will find answers to the most common questions about the clinic and our procedures. If you cannot find an answer to your question, you are always welcome to contact us.",
     contact: "Contact us",
   },
+  sv: {
+    metaTitle: "Omskärelse-FAQ | Frågor och svar om omskärelse",
+    metaDescription:
+      "Svar på de vanligaste frågorna om omskärelse: metoder, smärtlindring, pris och förlopp. Från de legitimerade specialläkarna hos Kirurgisk klinik Brabrand.",
+    heroEyebrow: "FAQ · Vanliga frågor",
+    heroHeadA: "Tydliga",
+    heroHeadB: "svar.",
+    questionsLabel: (n: number) => `${n} frågor`,
+    intro:
+      "Här hittar ni svar på de vanligaste frågorna om kliniken och våra procedurer. Om ni inte hittar svar på er fråga är ni alltid välkomna att kontakta oss.",
+    contact: "Kontakta oss",
+  },
 } as const;
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -50,7 +62,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
   const locale = localeFromPath(location?.pathname ?? "/faq");
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = COPY[locale] ?? COPY.da;
   if (!loaderData) return [{ title: t.metaTitle }];
   const { siteUrl } = loaderData;
   const siteName = "Kirurgisk klinik Brabrand";
@@ -74,7 +86,7 @@ export default function FAQ({ loaderData }: Route.ComponentProps) {
   const { siteUrl } = loaderData;
   const siteName = "Kirurgisk klinik Brabrand";
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = COPY[locale] ?? COPY.da;
   const items = faqItems(locale);
 
   return (
