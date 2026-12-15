@@ -12,12 +12,13 @@ export interface GoogleReview {
 
 /**
  * Aggregate shown in the header — matches the live Google Business profile for
- * Kirurgisk klinik Brabrand (4.9 / 5 · 44 anmeldelser).
- * Source: Google search / Business profile for cityvestklinik.
+ * Kirurgisk klinik Brabrand (4.9 / 5 · 46 anmeldelser, hentet 2026-12-15).
+ * Source: Google Maps-profilen (cid 18064131746341091630), re-verificeret
+ * 2026-12-15 til "Kirurgisk Klinik Brabrand", Gudrunsvej 7, 8220 (City Vest).
  */
 export const GOOGLE_REVIEWS_META = {
   averageRating: 4.9,
-  totalReviews: 44,
+  totalReviews: 46,
   // Åbner klinikkens egen Google-profil direkte (med anmeldelser + "Skriv en
   // anmeldelse") via den eksakte CID-deep-link — samme mønster som specialklinik.
   // CID 18064131746341091630 er verificeret til "Kirurgisk Klinik Brabrand",
@@ -32,6 +33,19 @@ export const GOOGLE_REVIEWS_META = {
  * GOOGLE_PLACES_API_KEY and wire getGoogleReviews() from ~/lib/google-places.ts.
  */
 export const GOOGLE_REVIEWS: GoogleReview[] = [
+  {
+    quote:
+      "Det var en fantastisk besøg hos klinikken lægen var så sød og dygtig . Han var behagelig at arbejde med",
+    name: "Marwa Abueed",
+    rating: 5,
+    date: "dec. 2026",
+  },
+  {
+    quote: "professionelt behandling. Meget ansvarsfuld.",
+    name: "Maryam Zareian",
+    rating: 5,
+    date: "sep. 2026",
+  },
   {
     quote:
       "Han har været utrolig dygtig og meget tålmodig. Han tog sig altid tid til at forklare os som forældre trin for trin, hvad der skulle ske, så vi følte os trygge hele vejen. Efter vi kom hjem, har vores søn heldigvis ikke haft smerter. Vi er meget taknemmelige for hans indsats og omsorg.",
