@@ -41,6 +41,18 @@ const UI = {
     showReview: (n: number) => `Show review ${n}`,
     stars: (n: number) => `${n} out of 5 stars`,
   },
+  sv: {
+    sticker: "Föräldrar berättar",
+    h2a: "Ord från",
+    h2b: "familjer",
+    h2c: "som har varit hos oss.",
+    googleReviews: "Google-omdömen",
+    trustpilotReviews: "Trustpilot-omdömen",
+    prev: "Föregående omdöme",
+    next: "Nästa omdöme",
+    showReview: (n: number) => `Visa omdöme ${n}`,
+    stars: (n: number) => `${n} av 5 stjärnor`,
+  },
 } as const;
 
 export type ReviewSource = "google" | "trustpilot";
@@ -87,7 +99,7 @@ const REVIEWS: Review[] = Array.from(
 
 
 export function ReviewsSlider({ reviews = REVIEWS }: { reviews?: Review[] }) {
-  const t = localeFromPath(useLocation().pathname) === "en" ? UI.en : UI.da;
+  const t = UI[localeFromPath(useLocation().pathname)] ?? UI.da;
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const total = reviews.length;

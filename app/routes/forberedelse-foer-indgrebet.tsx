@@ -109,6 +109,51 @@ const COPY = {
     metaDescription:
       "How to prepare your child and yourself before the circumcision: numbing cream, clothing and practical advice from Kirurgisk klinik Brabrand.",
   },
+  sv: {
+    heroEyebrow: "Förberedelse · För föräldrarna",
+    heroHeadline1: "Förbered er inför",
+    heroHeadline2: "omskärelsen.",
+    heroBody:
+      "Innan ni kommer till kliniken är det viktigt att läsa följande information för att säkerställa en bättre upplevelse för er son.",
+    healthReq:
+      "För att säkerställa ett lyckat ingrepp är det viktigt att er son är frisk. Om ert barn lider av kända sjukdomar eller besvär ber vi er kontakta kliniken innan tidsbokning.",
+    ageSticker: "Rekommenderad ålder: 2–12 veckor",
+    ageQuote:
+      "Vår erfarenhet visar att det är bäst att utföra omskärelsen när barnet är mellan 2 och 12 veckor gammalt, förutsatt att barnet inte är fött för tidigt och väger minst 3 kg.",
+    ageBody:
+      "Om ni är osäkra ber vi er kontakta oss innan tidsbokning. När barnet är äldre än 12 veckor finns en risk att han blir otrygg och orolig under ingreppet, och läkningstiden kan bli längre. Det finns också en större risk för en dold penis på grund av ökad fettmängd, vilket kräver att omskärelsen skjuts upp till en senare ålder. Om ni misstänker att er son har en dold penis ber vi er kontakta kliniken.",
+    checklistEyebrow: "Vad ni ska ta med",
+    checklistTitle: "Förberedelsechecklista",
+    checklist: [
+      {
+        title: "Bedövningskräm (Tryllecreme)",
+        body: "Användningen av bedövningskräm säkerställer att barnet inte känner sticket från kanylen under lokalbedövningen, men det kan fortfarande uppleva en svidande känsla och en lätt spänning när bedövningen sprutas in under huden. Vi rekommenderar att ni smörjer på bedövningskräm cirka 45-60 minuter före er tid. Bedövningskräm kan köpas receptfritt på apoteket under namnen Emla och Tapin. Den finns både som kräm, plåster och som en kombination av kräm och plåster. Vi rekommenderar att köpa den som en kombination av kräm och plåster. Applicera ett tjockt lager runt penisroten och täck det med det tillhörande plåstret. Om ni använder kräm utan det tillhörande plåstret kan ni täcka det med plastfolie.",
+      },
+      {
+        title: "Sockervatten",
+        body: "Till småbarn under 6 månader rekommenderar vi att ni tar med sockervatten i en nappflaska. Sockervatten har en dokumenterad smärtlindrande och lugnande effekt, särskilt för nyfödda, och kan användas som komplement till lokalbedövning både under bedövningen och under omskärelsen. Blanda 10 gram socker i 100 ml förkokt vatten för att göra sockervattnet.",
+      },
+      {
+        title: "Bröstmjölk/ersättning",
+        body: "Om ert barn dricker bröstmjölk eller modersmjölksersättning från flaska ber vi er ta med detta också.",
+      },
+      {
+        title: "Sjukförsäkringskort (sygesikringskort)/CPR-nummer",
+        body: "Kom ihåg att ta med barnets sjukförsäkringskort (sygesikringskort) om ni har det. Om ni ännu inte har tagit emot det ber vi er ta med barnets CPR-nummer.",
+      },
+      {
+        title: "Blöjor och kläder m.m.",
+        body: "Ta med extra blöjor och kläder till ingreppet i händelse av olyckor. För större pojkar rekommenderas löst sittande kläder, t.ex. en lång traditionell tunika.",
+      },
+    ],
+    consentIntro:
+      "När ni anländer till kliniken tar den läkare som utför ingreppet emot er och informerar er om proceduren, riskerna och de försiktighetsåtgärder som ska vidtas efter omskärelsen.",
+    consentQuote:
+      "Båda föräldrarna bör vara närvarande och ge informerat samtycke. Vid delad vårdnad där en förälder inte kan närvara ska en samtyckesförklaring tas med.",
+    metaTitle: "Förberedelse inför omskärelse | Så förbereder du dig inför en omskärelseprocedur",
+    metaDescription:
+      "Så förbereder du ditt barn och dig själv före omskärelsen: bedövningskräm, klädsel och praktiska råd från Kirurgisk klinik Brabrand.",
+  },
 } as const;
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -118,7 +163,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
   const locale = localeFromPath(location?.pathname ?? "/forberedelse-foer-indgrebet");
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = COPY[locale] ?? COPY.da;
   if (!loaderData) return [{ title: t.metaTitle }];
 
   const { siteUrl } = loaderData;
@@ -144,7 +189,7 @@ export default function Forberedelse({ loaderData }: Route.ComponentProps) {
   const { siteUrl } = loaderData;
   const siteName = "Kirurgisk klinik Brabrand";
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = COPY[locale] ?? COPY.da;
 
   return (
     <div className="flex flex-col min-h-screen">

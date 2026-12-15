@@ -67,6 +67,26 @@ const COPY = {
     metaDescription:
       "Find your way to Kirurgisk klinik Brabrand at Gudrunsvej 7 in City Vest, Brabrand near Aarhus. See the map, parking and transport options.",
   },
+  sv: {
+    heroEyebrow: "Hitta oss · City Vest, Brabrand",
+    heroLine1: "Så hittar",
+    heroLine2: "ni oss.",
+    heroBody:
+      "Kliniken ligger i City Vest i Brabrand vid Aarhus. Här hittar ni adress, karta och praktisk information, så att ert besök blir så enkelt som möjligt.",
+    factAddress: "Adress",
+    factArea: "Område",
+    factPhone: "Telefon",
+    factEmail: "E-post",
+    factHours: "Öppettider",
+    areaValue: "City Vest · Brabrand vid Aarhus",
+    hoursValue: "Endast efter överenskommelse — boka online",
+    transport:
+      "Det finns goda parkeringsmöjligheter vid City Vest. Kommer ni med kollektivtrafik finns buss- och lättbaneförbindelser till Brabrand och City Vest.",
+    mapTitle: "Karta över Kirurgisk klinik Brabrand",
+    metaTitle: "Hitta oss | Kirurgisk klinik Brabrand",
+    metaDescription:
+      "Hitta vägen till Kirurgisk klinik Brabrand på Gudrunsvej 7 i City Vest, Brabrand vid Aarhus. Se karta, parkering och transportmöjligheter.",
+  },
 } as const;
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -76,7 +96,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
   const locale = localeFromPath(location?.pathname ?? "/find-os");
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = COPY[locale] ?? COPY.da;
   if (!loaderData) return [{ title: t.metaTitle }];
   const { siteUrl } = loaderData;
   const pageUrl = localeUrl(siteUrl, "/find-os", locale);
@@ -98,7 +118,7 @@ export function meta({ loaderData, location }: Route.MetaArgs) {
 export default function FindOs({ loaderData }: Route.ComponentProps) {
   const { siteUrl } = loaderData;
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = COPY[locale] ?? COPY.da;
 
   const facts: Array<{ kind: "address" | "area" | "phone" | "email" | "hours"; label: string; value: string }> = [
     { kind: "address", label: t.factAddress, value: ADDRESS },

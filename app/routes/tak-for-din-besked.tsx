@@ -48,6 +48,23 @@ const COPY = {
     metaDescription:
       "Thank you for writing to Kirurgisk klinik Brabrand. We have received your message and will get back to you as soon as possible.",
   },
+  sv: {
+    heroEyebrow: "Kontakt · Bekräftelse",
+    heroLine1: "Tack för ditt",
+    heroLine2: "meddelande.",
+    heroBody:
+      "Vi har tagit emot ditt meddelande och återkommer till dig så snart som möjligt — vanligtvis inom 24 timmar på vardagar. Du är alltid välkommen att kontakta oss direkt om du har en akut fråga.",
+    faqPre: "Medan du väntar på svar hittar du kanske redan svaret bland våra ",
+    faqLink: "vanliga frågor",
+    faqMid: " eller i avsnittet ",
+    prepLink: "Förberedelse före omskärelse",
+    faqPost: ".",
+    contactIntro: "Behöver du nå oss direkt kan du kontakta oss här:",
+    backLink: "← Tillbaka till startsidan",
+    metaTitle: "Tack för ditt meddelande | Kirurgisk klinik Brabrand",
+    metaDescription:
+      "Tack för att du har skrivit till Kirurgisk klinik Brabrand. Vi har tagit emot ditt meddelande och återkommer till dig så snart som möjligt.",
+  },
 } as const;
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -57,7 +74,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
   const locale = localeFromPath(location?.pathname ?? "/tak-for-din-besked");
-  const m = locale === "en" ? COPY.en : COPY.da;
+  const m = COPY[locale] ?? COPY.da;
   if (!loaderData) return [{ title: m.metaTitle }];
   const { siteUrl } = loaderData;
   const siteName = "Kirurgisk klinik Brabrand";
@@ -82,7 +99,7 @@ export default function TakForDinBesked({ loaderData }: Route.ComponentProps) {
   const { siteUrl } = loaderData;
   const siteName = "Kirurgisk klinik Brabrand";
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = COPY[locale] ?? COPY.da;
 
   return (
     <div className="flex flex-col min-h-screen">

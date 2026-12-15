@@ -77,6 +77,40 @@ const UI = {
       { to: "/cookiepolitik", label: "Cookie policy" },
     ],
   },
+  sv: {
+    heading1: "Ett lugnt, professionellt förlopp —",
+    heading2: "bara ett klick bort.",
+    bookOnline: "Boka tid online",
+    writeUs: "Skriv till oss",
+    description:
+      "Professionell omskärelse av pojkar i trygga miljöer. Vi är legitimerade specialläkare och ligger i City Vest i Brabrand vid Aarhus.",
+    phoneNote:
+      "Endast akuta ärenden efter omskärelse – övriga frågor ber vi er skicka via mejl.",
+    navHeading: "Navigation",
+    methodsHeading: "Metoder",
+    legalHeading: "Juridiskt",
+    cookieSettings: "Cookie-inställningar",
+    rights: "Alla rättigheter förbehållna.",
+    designedBy: "Designad & utvecklad av",
+    nav: [
+      { to: "/", label: "Startsida" },
+      { to: "/om-omskaering", label: "Om omskärelse" },
+      { to: "/om-os", label: "Om oss" },
+      { to: "/faq", label: "FAQ" },
+      { to: "/priser", label: "Priser" },
+      { to: "/find-os", label: "Hitta oss" },
+      { to: "/kontakt", label: "Kontakt" },
+    ],
+    methods: [
+      { to: "/omskaering-ved-klassisk-metode", label: "Klassisk metod" },
+      { to: "/omskaering-med-ringmetoden", label: "Ringmetoden" },
+      { to: "/forberedelse-foer-indgrebet", label: "Förberedelse" },
+    ],
+    legal: [
+      { to: "/privatlivspolitik", label: "Integritetspolicy" },
+      { to: "/cookiepolitik", label: "Cookie-policy" },
+    ],
+  },
 } as const;
 
 export function Footer({
@@ -86,7 +120,7 @@ export function Footer({
   const year = new Date().getFullYear();
   const { pathname } = useLocation();
   const locale = localeFromPath(pathname);
-  const t = locale === "en" ? UI.en : UI.da;
+  const t = UI[locale] ?? UI.da;
   const L = (to: string) => localizedHref(to, locale);
 
   return (

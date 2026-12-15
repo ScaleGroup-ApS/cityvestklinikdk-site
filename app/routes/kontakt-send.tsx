@@ -5,7 +5,7 @@ import { Footer } from "~/components/Footer";
 import { SubpageHero } from "~/components/shared/SubpageHero";
 import { ContentSection } from "~/components/shared/ContentSection";
 import { submitContactForm } from "~/lib/crm.server";
-import { localeFromPath } from "~/lib/i18n";
+import { localeFromPath, localizePath } from "~/lib/i18n";
 import type { Route } from "./+types/kontakt-send";
 
 // Per-locale copy for the no-JS confirmation page. The page is noindex,nofollow
@@ -27,6 +27,13 @@ const COPY = {
     genericError: "An error occurred. Please try again.",
     back: "Back to contact",
   },
+  sv: {
+    title: "Kontakta Kirurgisk klinik Brabrand",
+    eyebrow: "Kontakt",
+    errHeadline: "Meddelandet kunde inte skickas.",
+    genericError: "Ett fel uppstod. Försök igen.",
+    back: "Tillbaka till kontakt",
+  },
 } as const;
 
 // The action returns Danish error strings; map the known ones to English on the
@@ -38,8 +45,22 @@ const DA_TO_EN_ERRORS: Record<string, string> = {
     "Please confirm that you are not a robot and try again.",
 };
 
+// Same mapping for the Swedish page.
+const DA_TO_SV_ERRORS: Record<string, string> = {
+  "Udfyld venligst navn og email.": "Fyll i namn och e-post.",
+  "Beskeden kunne ikke sendes. Prøv igen.": "Meddelandet kunde inte skickas. Försök igen.",
+  "Bekræft venligst, at du ikke er en robot, og prøv igen.":
+    "Bekräfta att du inte är en robot och försök igen.",
+};
+
+// Which error map applies per locale (Danish shows the raw action strings).
+const ERROR_MAPS: Partial<Record<"en" | "sv", Record<string, string>>> = {
+  en: DA_TO_EN_ERRORS,
+  sv: DA_TO_SV_ERRORS,
+};
+
 export function meta({ location }: Route.MetaArgs) {
-  const t = localeFromPath(location?.pathname ?? "/kontakt-send") === "en" ? COPY.en : COPY.da;
+  const t = COPY[localeFromPath(location?.pathname ?? "/kontakt-send")] ?? COPY.da;
   return [
     { title: t.title },
     { name: "robots", content: "noindex, nofollow" },
@@ -115,13 +136,15 @@ export default function KontaktSend() {
   const result = useActionData<typeof action>();
   const siteName = "Kirurgisk klinik Brabrand";
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = COPY[locale] ?? COPY.da;
 
   const rawError = result && "error" in result ? result.error : undefined;
-  const shownError =
-    locale === "en"
-      ? (rawError ? (DA_TO_EN_ERRORS[rawError] ?? t.genericError) : t.genericError)
-      : (rawError ?? t.genericError);
+  const errorMap = locale === "en" || locale === "sv" ? ERROR_MAPS[locale] : undefined;
+  const shownError = rawError
+    ? errorMap
+      ? (errorMap[rawError] ?? t.genericError)
+      : rawError
+    : t.genericError;
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -136,7 +159,7 @@ export default function KontaktSend() {
 
         <ContentSection bg="white" narrow>
           <Link
-            to={locale === "en" ? "/en/kontakt" : "/kontakt"}
+            to={localizePath("/kontakt", locale)}
             className="animated-link text-[color:var(--color-ink)] font-medium text-[15px]"
           >
             {t.back}

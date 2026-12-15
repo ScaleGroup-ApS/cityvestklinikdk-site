@@ -6,7 +6,7 @@
  * Paths match the live cityvestklinik.dk slugs (canonical, no trailing slash).
  */
 import { getSiteUrl, localeUrl } from "~/lib/seo";
-import { ACTIVE_LOCALES, EN_READY, HTML_LANG, pageHasLocale } from "~/lib/i18n";
+import { ACTIVE_LOCALES, EN_READY, SV_READY, HTML_LANG, pageHasLocale } from "~/lib/i18n";
 import type { Route } from "./+types/sitemap[.]xml";
 
 /** Public, indexable routes with sitemap priority. Keep in sync with app/routes.ts. */
@@ -53,6 +53,7 @@ ${alternates}
 
     urls.push(entry(localeUrl(siteUrl, danishPath, "da")));
     if (EN_READY.has(danishPath)) urls.push(entry(localeUrl(siteUrl, danishPath, "en")));
+    if (SV_READY.has(danishPath)) urls.push(entry(localeUrl(siteUrl, danishPath, "sv")));
   }
 
   const xml = [

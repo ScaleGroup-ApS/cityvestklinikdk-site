@@ -25,6 +25,31 @@ const EN_PAGES: Array<[path: string, file: string]> = [
   ["en/tak-for-din-booking", "routes/en.tak-for-din-booking.tsx"],
 ];
 
+// Swedish pages (/sv/…) — mirror of EN_PAGES (must match SV_READY in
+// app/lib/i18n.ts). Each is a thin re-export wrapper of its Danish module, same
+// pattern as the English pages: the shared components read the locale from the
+// URL, so one implementation serves all three languages.
+const SV_PAGES: Array<[path: string, file: string]> = [
+  ["sv", "routes/sv.index.tsx"], // the `/sv` home
+  ["sv/priser", "routes/sv.priser.tsx"],
+  ["sv/om-omskaering", "routes/sv.om-omskaering.tsx"],
+  ["sv/omskaering-ved-klassisk-metode", "routes/sv.omskaering-ved-klassisk-metode.tsx"],
+  ["sv/omskaering-med-ringmetoden", "routes/sv.omskaering-med-ringmetoden.tsx"],
+  ["sv/forberedelse-foer-indgrebet", "routes/sv.forberedelse-foer-indgrebet.tsx"],
+  ["sv/om-os", "routes/sv.om-os.tsx"],
+  ["sv/faq", "routes/sv.faq.tsx"],
+  ["sv/find-os", "routes/sv.find-os.tsx"],
+  ["sv/booking", "routes/sv.booking.tsx"],
+  ["sv/kontakt", "routes/sv.kontakt.tsx"],
+  ["sv/privatlivspolitik", "routes/sv.privatlivspolitik.tsx"],
+  ["sv/cookiepolitik", "routes/sv.cookiepolitik.tsx"],
+  // Utility targets routed under /sv but kept OUT of SV_READY (noindex) — so the
+  // switcher/nav never links to them, but a direct /sv submit/confirmation works.
+  ["sv/kontakt-send", "routes/sv.kontakt-send.tsx"],
+  ["sv/tak-for-din-besked", "routes/sv.tak-for-din-besked.tsx"],
+  ["sv/tak-for-din-booking", "routes/sv.tak-for-din-booking.tsx"],
+];
+
 export default [
   index("routes/index.tsx"),
   route("robots.txt", "routes/robots[.]txt.tsx"),
@@ -62,6 +87,11 @@ export default [
   // so one implementation serves both languages. A page joins this list in the
   // same PR that adds its English copy + wrapper, and is also added to EN_READY.
   ...EN_PAGES.map(([path, file]) => route(path, file, { id: `en-${path.replace(/\//g, "-")}` })),
+
+  // Swedish pages (/sv/…). Same wrapper pattern as the English pages above; a
+  // page joins this list in the same PR that adds its Swedish copy + wrapper,
+  // and is also added to SV_READY.
+  ...SV_PAGES.map(([path, file]) => route(path, file, { id: `sv-${path.replace(/\//g, "-")}` })),
 
   // Splat — trailing-slash normalization + legacy redirects, else 404
   route("*", "routes/catch-all.tsx"),

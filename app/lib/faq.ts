@@ -168,9 +168,41 @@ export const FRONTPAGE_FAQ_EN: FaqItem[] = [
   },
 ];
 
-/** Front-page FAQ items for a locale (English only where translated). */
+// Swedish — the four front-page teaser items. Translated from the Danish source;
+// proper nouns (Circumplast®) are kept verbatim.
+export const FRONTPAGE_FAQ_SV: FaqItem[] = [
+  {
+    q: "När är den bästa åldern för omskärelse?",
+    blocks: [
+      { type: "p", text: "Vi rekommenderar att omskärelse utförs tidigt — helst när barnet är mellan 2 och 8 veckor gammalt. Vid den tidpunkten är ingreppet mest skonsamt, läkningen går snabbare, och erfarenhetsmässigt upplever spädbarnet mindre smärta." },
+      { type: "p", text: "I takt med att barnet växer och blir mer aktivt kan ingreppet bli mer komplicerat. Det är inte omöjligt att omskära ett äldre barn, men vi rekommenderar alltid att agera tidigt." },
+    ],
+  },
+  {
+    q: "Hur lång tid tar själva ingreppet?",
+    blocks: [
+      { type: "p", text: "Själva det kirurgiska ingreppet är snabbt överstökat. Med ringmetoden tar det vanligtvis 5–7 minuter, medan den klassiska metoden tar cirka 10–15 minuter." },
+      { type: "p", text: "Räkna med att vara på kliniken i cirka 30 minuter totalt, eftersom tid avsätts för ett inledande samtal, förberedelse av barnet samt lugn och observation efter ingreppet." },
+    ],
+  },
+  {
+    q: "Vilka risker är förknippade med omskärelse?",
+    blocks: [
+      { type: "p", text: "Omskärelse är ett väldokumenterat och säkert ingrepp när det utförs korrekt. De vanligaste komplikationerna är mindre blödning och infektion, som båda är sällsynta och normalt lätta att behandla. Allvarliga komplikationer förekommer mycket sällan." },
+      { type: "p", text: "Kliniken vägleder alltid grundligt i vad ni ska hålla utkik efter efter ingreppet, och vi är tillgängliga om ni har frågor eller funderingar under läkningsperioden." },
+    ],
+  },
+  {
+    q: "Vilken operationsmetod använder ni?",
+    a: "Vi använder två metoder beroende på barnets ålder. Till barn under 2 år används ringmetoden (Circumplast®), som är skonsam och lämpad för de minsta. Till barn över 2 år används den klassiska metoden.",
+  },
+];
+
+/** Front-page FAQ items for a locale (English/Swedish where translated). */
 export function frontpageFaq(locale: "da" | "en" | "sv"): FaqItem[] {
-  return locale === "en" ? FRONTPAGE_FAQ_EN : FRONTPAGE_FAQ;
+  if (locale === "en") return FRONTPAGE_FAQ_EN;
+  if (locale === "sv") return FRONTPAGE_FAQ_SV;
+  return FRONTPAGE_FAQ;
 }
 
 // English — the full FAQ page (all items, same order as FAQ_ITEMS). The first
@@ -230,7 +262,66 @@ export const FAQ_ITEMS_EN: FaqItem[] = [
   },
 ];
 
-/** FAQ items for a locale (English where translated, otherwise Danish). */
+// Swedish — the full FAQ page (all items, same order as FAQ_ITEMS). The first
+// four are kept byte-identical to FRONTPAGE_FAQ_SV so the teaser and the FAQ
+// page never diverge.
+export const FAQ_ITEMS_SV: FaqItem[] = [
+  ...FRONTPAGE_FAQ_SV,
+  {
+    q: "Hur länge har barnet ont efter omskärelse?",
+    blocks: [
+      { type: "p", text: "De flesta barn upplever lätt till måttlig smärta de första 1–2 dagarna efter ingreppet. Smärtan är vanligtvis störst den första dagen och avtar gradvis. Den kan oftast hanteras väl med Panodil Junior i de rekommenderade doserna." },
+      { type: "p", text: "Efter de första dagarna mår de flesta barn markant bättre, även om området fortfarande kan vara ömt i upp till en vecka. Har barnet fortsatt kraftig smärta efter 3 dagar, eller är ni osäkra på läkningsförloppet, är ni alltid välkomna att kontakta kliniken." },
+    ],
+  },
+  {
+    q: "Hur lång tid går det innan såret har läkt?",
+    blocks: [
+      { type: "p", text: "Själva såret läker vanligtvis inom 1–2 veckor. De första dagarna är det ofta lätt svullnad och rodnad runt operationsområdet, vilket är helt normalt och en naturlig del av läkningsprocessen." },
+      { type: "p", text: "Lätt svullnad kan förekomma i upp till 3–4 veckor efter ingreppet. Det slutliga kosmetiska resultatet kan först bedömas efter cirka 6 veckor, när området är fullt läkt och svullnaden helt har avtagit." },
+      { type: "p", text: "Är ni oroliga för läkningsförloppet, eller uppstår tecken på infektion såsom tilltagande rodnad, svullnad, var eller feber, ber vi er kontakta kliniken." },
+    ],
+  },
+  {
+    q: "Mitt barn är förkylt – ska jag avboka tiden?",
+    blocks: [
+      { type: "p", text: "En lätt förkylning är inte nödvändigtvis skäl att avboka. Är barnet däremot allmänpåverkat med feber, slöhet eller nedsatt aptit bör ni avboka och boka en ny tid när barnet är friskt." },
+      { type: "p", text: "Är ni osäkra är ni alltid välkomna att kontakta kliniken inför ert besök." },
+    ],
+  },
+  {
+    q: "Vad ska jag ta med till kliniken?",
+    a: "Kom ihåg att ta med barnets sjukförsäkringskort samt extra blöjor och ombyte. Det kan också vara en bra idé att ha sockervatten, bröstmjölk eller modersmjölksersättning med, eftersom det kan hjälpa till att lugna barnet under ingreppet.",
+  },
+  {
+    q: "Hur går betalningen till?",
+    a: "Betalning sker vid besöket i kliniken. Vi tar emot alla betalkort samt MobilePay.",
+  },
+  {
+    q: "Ska båda föräldrarna följa med till kliniken?",
+    blocks: [
+      { type: "p", text: "Vi rekommenderar att båda föräldrarna närvarar vid ingreppet. Om endast den ena föräldern kan vara närvarande och ni har gemensam vårdnad ska den frånvarande föräldern lämna skriftligt samtycke." },
+      { type: "p", text: "Samtycket ska formuleras som en kort förklaring som innehåller:" },
+      {
+        type: "ul",
+        items: [
+          "Den frånvarande förälderns fullständiga namn och underskrift.",
+          "Barnets fullständiga namn och CPR-nummer.",
+          "En förklaring om att föräldern i fråga samtycker till omskärelse av barnet.",
+        ],
+      },
+      { type: "p", text: "Förklaringen ska tas med till kliniken på dagen för ingreppet." },
+    ],
+  },
+  {
+    q: "Är omskärelse av pojkar olagligt?",
+    a: "Omskärelse av pojkar är inte olagligt när det utförs av legitimerad hälso- och sjukvårdspersonal och enligt gällande regler. Den 18 maj 2021 röstade det danska folketinget (Folketinget) ned ett förslag om att förbjuda icke-terapeutisk omskärelse av personer under 18 år.",
+  },
+];
+
+/** FAQ items for a locale (English/Swedish where translated, otherwise Danish). */
 export function faqItems(locale: "da" | "en" | "sv"): FaqItem[] {
-  return locale === "en" ? FAQ_ITEMS_EN : FAQ_ITEMS;
+  if (locale === "en") return FAQ_ITEMS_EN;
+  if (locale === "sv") return FAQ_ITEMS_SV;
+  return FAQ_ITEMS;
 }

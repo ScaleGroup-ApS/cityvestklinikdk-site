@@ -160,6 +160,75 @@ const COPY = {
       "The clinic is located in City Vest in Brabrand near Aarhus, with good parking options at the centre. If you arrive by public transport, there are bus and light-rail connections to Brabrand and City Vest.",
     mapTitle: "Map of Kirurgisk klinik Brabrand",
   },
+  sv: {
+    metaTitle: "Kontakta Kirurgisk klinik Brabrand | Få svar på dina frågor om omskärelse",
+    metaDesc:
+      "Har du frågor om omskärelse, eller vill du boka en tid för en professionell omskärelseprocedur? Kontakta Kirurgisk klinik Brabrand i dag. Vi erbjuder våra patienter en säker och effektiv behandling, utförd av erfarna läkare.",
+    heroEyebrow: "Kontakt · Vi är redo att hjälpa",
+    heroWord1: "Kontakta",
+    heroWord2: "kliniken.",
+    heroBody:
+      "Vi finns här för att hjälpa er med frågor om omskärelse, bokning och förberedelse. Vårt team ger er tydlig information och stöd genom hela förloppet.",
+    quickContact: "Snabb kontakt",
+    emailLabel: "E-post",
+    addressLabel: "Adress",
+    writeEmail: "Skriv e-post",
+    acutePhoneLabel: "Akuttelefon",
+    acuteNote:
+      "Endast akuta ärenden efter omskärelse – övriga frågor ber vi er skicka via mejl.",
+    clinicImgAlt: "Kirurgisk klinik Brabrand kliniklokaler",
+    formEyebrow: "Kontaktformulär",
+    formH1a: "Skicka oss ett",
+    formH1b: "meddelande.",
+    formIntro:
+      "Skriv till oss om omskärelse, priser eller förberedelse — vi läser varje meddelande personligen och återkommer med ett tydligt, konkret svar. Det tar under en minut att fylla i.",
+    trustPoints: [
+      {
+        title: "Svar inom 24 timmar",
+        body: "På vardagar återkommer vi samma eller nästa dag.",
+      },
+      {
+        title: "Konfidentiellt och diskret",
+        body: "Dina uppgifter behandlas GDPR-säkert och delas aldrig.",
+      },
+      {
+        title: "Helt förutsättningslöst",
+        body: "Ställ frågor fritt — du binder dig inte till något.",
+      },
+    ],
+    ratingBold: "4.9 / 5",
+    ratingRest: " i betyg · 1000+ familjer har valt Kirurgisk klinik Brabrand",
+    required1: "Fält markerade med",
+    required2: "är obligatoriska.",
+    nameLabel: "Fullständigt namn",
+    namePlaceholder: "T.ex. Sara Hansen",
+    phoneLabel: "Telefon",
+    phonePlaceholder: "T.ex. 20 76 35 16",
+    emailFieldLabel: "E-post",
+    emailPlaceholder: "din@email.se",
+    topicLabel: "Vad gäller det?",
+    topicPlaceholder: "Välj ett ämne (valfritt)",
+    topics: [
+      "Boka en tid för omskärelse",
+      "Frågor om priser",
+      "Frågor om metod eller bedövning",
+      "Förberedelse och efterförlopp",
+      "Annat",
+    ],
+    messageLabel: "Meddelande",
+    messagePlaceholder:
+      "Skriv gärna din fråga eller önskad tidpunkt, så kan vi svara precist.",
+    genericError: "Ett fel uppstod. Försök igen.",
+    sending: "Skickar...",
+    sendBtn: "Skicka meddelande",
+    privacyNote:
+      "Vi svarar vanligtvis inom 24 timmar. Dina uppgifter behandlas konfidentiellt och delas aldrig med tredje part.",
+    mapEyebrow: "Hitta kliniken",
+    mapHeading: "Karta & vägbeskrivning",
+    mapBody:
+      "Kliniken ligger i City Vest i Brabrand vid Aarhus, med goda parkeringsmöjligheter vid centret. Kommer ni med kollektivtrafik finns buss- och lättbaneförbindelser till Brabrand och City Vest.",
+    mapTitle: "Karta över Kirurgisk klinik Brabrand",
+  },
 } as const;
 
 // The contact action returns Danish error strings (it has no locale context and
@@ -173,6 +242,19 @@ const DA_TO_EN_ERRORS: Record<string, string> = {
     "Please confirm that you are not a robot and try again.",
 };
 
+// Same mapping for the Swedish page.
+const DA_TO_SV_ERRORS: Record<string, string> = {
+  "Udfyld venligst navn og email.": "Fyll i namn och e-post.",
+  "Beskeden kunne ikke sendes. Prøv igen.": "Meddelandet kunde inte skickas. Försök igen.",
+  "Bekræft venligst, at du ikke er en robot, og prøv igen.":
+    "Bekräfta att du inte är en robot och försök igen.",
+};
+
+const ERROR_MAPS: Partial<Record<"en" | "sv", Record<string, string>>> = {
+  en: DA_TO_EN_ERRORS,
+  sv: DA_TO_SV_ERRORS,
+};
+
 export async function loader({ request }: Route.LoaderArgs) {
   const siteUrl = getSiteUrl(request);
   return { siteUrl };
@@ -180,7 +262,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
   const locale = localeFromPath(location?.pathname ?? "/kontakt");
-  const m = locale === "en" ? COPY.en : COPY.da;
+  const m = COPY[locale] ?? COPY.da;
   if (!loaderData) return [{ title: m.metaTitle }];
 
   const { siteUrl } = loaderData;
@@ -206,16 +288,18 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
   const { siteUrl } = loaderData;
   const siteName = "Kirurgisk klinik Brabrand";
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = COPY[locale] ?? COPY.da;
   const fetcher = useFetcher<typeof kontaktSendAction>();
   const isSubmitting = fetcher.state !== "idle";
 
   const rawError =
     fetcher.data && "error" in fetcher.data ? fetcher.data.error : undefined;
-  const shownError =
-    locale === "en"
-      ? (rawError ? (DA_TO_EN_ERRORS[rawError] ?? t.genericError) : t.genericError)
-      : (rawError ?? t.genericError);
+  const errorMap = locale === "en" || locale === "sv" ? ERROR_MAPS[locale] : undefined;
+  const shownError = rawError
+    ? errorMap
+      ? (errorMap[rawError] ?? t.genericError)
+      : rawError
+    : t.genericError;
 
   const contactItems = [
     {

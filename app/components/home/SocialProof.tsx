@@ -52,11 +52,32 @@ const T = {
     lead:
       "We work according to the guidelines set out by the Danish Patient Safety Authority — and we take the time for every single family.",
   },
+  sv: {
+    stats: [
+      { value: "1000+", label: "Utförda omskärelser", emoji: "👶" },
+      { value: "10+", label: "År av klinisk erfarenhet", emoji: "🩺" },
+      { value: "4.9", label: "Genomsnittligt betyg", emoji: "⭐" },
+    ],
+    marquee: [
+      "Danska patientsäkerhetsmyndigheten",
+      "Legitimerad läkare",
+      "Lagstadgad patientförsäkring",
+      "Ringmetoden — Circumplast®",
+      "Klassisk metod",
+      "Full narkos",
+      "Brabrand · Aarhus",
+    ],
+    h2a: "Klinisk erfarenhet,",
+    h2b: "dokumenterad",
+    h2c: "trygghet.",
+    lead:
+      "Vi arbetar enligt de riktlinjer som danska patientsäkerhetsmyndigheten har fastställt — och vi tar oss tid för varje enskild familj.",
+  },
 } as const;
 
 export function SocialProof() {
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? T.en : T.da;
+  const t = T[locale] ?? T.da;
 
   return (
     <section className="relative bg-white">

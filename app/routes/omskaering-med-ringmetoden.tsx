@@ -301,6 +301,139 @@ const COPY = {
       "For urgent problems — including persistent bleeding, significant pain, difficulty urinating or other conditions requiring acute assessment — please contact the clinic by phone on 20 76 35 16. If the clinic cannot be reached and the situation is deemed acute outside opening hours, contact the out-of-hours doctor (vagtlæge).",
     ],
   },
+  sv: {
+    heroEyebrow: "Ringmetoden · Circumplast®",
+    heroLine1: "Omskärelse med",
+    heroLine2: "ringmetoden.",
+
+    introEyebrow: "Ringmetoden med Circumplast®",
+    introP1a:
+      "Kirurgisk klinik Brabrand är stolt över att kunna presentera Circumplast® i Danmark. Circumplast® är en avancerad ring för omskärelse av pojkar som är överlägsen den traditionella Plastibell-ringen. Flera studier har visat att användningen av Circumplast® är förknippad med en lägre risk för komplikationer. Särskilt den välkända risken för att ringen förskjuts nedåt och fastnar runt penisskaftet med kraftig smärta och försvårad vattenkastning som följd finns inte med Circumplast® jämfört med Plastibell. Detta belyses i en artikel från 2023, där 1.000 omskärelser utfördes med Circumplast® (",
+    introStudyLink: "läs studien",
+    introP1b: ").",
+    introP2a:
+      "Det beror på Circumplasts® helt unika cylindriska form, som skiljer sig från den traditionella Plastibell-ringen. Circumplast® tillverkas av det engelska medicintekniska företaget Novadien Healthcare och är godkänd av både den amerikanska läkemedelsmyndigheten FDA och UKCA-märkt i Storbritannien. Du kan läsa mer om Circumplast® ",
+    introHereLink: "här",
+    introP2mid: ", och se ",
+    introVideoLink: "videon",
+    introP2b:
+      " med en jämförelse av operationstekniken med Circumplast® och Plastibell.",
+
+    cardSticker: "FDA- & UKCA-godkänd",
+    cardQuote:
+      "Lägre risk för komplikationer jämfört med den traditionella Plastibell-ringen.",
+    cardNote:
+      "Dokumenterat i en studie från 2023 med 1.000 omskärelser med Circumplast®.",
+
+    imageAlt: "Trygga omgivningar hos Kirurgisk klinik Brabrand",
+
+    procEyebrow: "Förloppet",
+    procTitle: "Steg för steg",
+    procedure: [
+      {
+        num: "01",
+        title: "Bedövning",
+        body: "Barnet bedövas med lokalbedövning via två instickställen runt penis. Vi rekommenderar bedövningskräm före ankomst, och sockervatten på nappflaska verkar lugnande. Efter läggning väntar man cirka 10-20 minuter för full effekt.",
+      },
+      {
+        num: "02",
+        title: "Proceduren",
+        body: "Förhuden lossas från glans penis. En plastring placeras runt ollonet, huden dras ut över ringen, och en stram ligatur knyts på nivån för omskärelsen. Överflödig hud klipps bort, och ringen faller av av sig själv efter 5-10 dagar.",
+      },
+    ],
+
+    precautionsEyebrow: "Försiktighetsåtgärder",
+    precautionsTitle: "Efter omskärelsen",
+    precautions: [
+      "Täck operationsområdet i blöjan med ett torrt förband, t.ex. en bit Mesoft®, för att förebygga förorening med avföring och urin.",
+      "Smärtlindring: Panodil Junior 24 mg/ml — 0,5 ml per kg kroppsvikt var 6:e timme i 2 dagar, därefter vid behov.",
+      "Se till att barnet har kissat inom 6-8 timmar efter ingreppet.",
+      "Hygien: skölj området försiktigt med handdusch efter varje blöjbyte om det finns avföring eller en mycket blöt blöja. Barnet får gärna ta ett kort karbad på cirka 5 minuter vid behov — babyolja och mild babyschampo får användas i vattnet.",
+      "Fucidin® salva 2% från dag 2: smörj ett tunt lager morgon och kväll i 7 dagar på den överflödiga huden utanför ringen. Dra inte i ringen eller ligaturerna. Kliniken utfärdar ett elektroniskt recept.",
+    ],
+
+    painEyebrow: "Det första dygnet",
+    painTitle: "Smärta och blödning",
+    pain: [
+      "Bedövningen avtar normalt efter 1-2 timmar. Det är helt normalt att barnet har ont efter omskärelsen — vanligtvis mest uttalat på operationsdagen, varefter det gradvis avtar. När ringen börjar lossna kan ömhet eller smärta uppstå igen.",
+      "Var uppmärksam på blödning från operationsområdet. Det första dygnet rekommenderas att kontrollera blöjan ungefär en gång i timmen under dagtid och ett par gånger under natten. Lätt pricksblödning genom läkningsperioden är normalt.",
+      "Vid ihållande sivning eller egentlig blödning ska ni kontakta kliniken. Vid akut eller kraftig blödning kontaktas kliniken per telefon. Går kliniken inte att nå och bedöms situationen akut utanför öppettiderna ska ni kontakta jourläkaren (vagtlæge).",
+    ],
+
+    ringEyebrow: "Viktig information",
+    ringTitle: "Ringen faller av av sig själv",
+    ringP: [
+      "Ringen faller normalt av av sig själv efter 5-10 dagar tillsammans med den överflödiga huden, som gradvis torkar in och blir blek, brun eller svart. Om ringen endast delvis har lossnat ska ni låta den sitta tills den faller av helt av sig själv.",
+    ],
+    ringCallout:
+      "Om ringen inte har fallit av efter 14 dagar, eller om uttalad svullnad, kraftig smärta eller svårigheter att kissa uppstår, ber vi er kontakta kliniken via e-post. Vid akuta problem kontaktas kliniken per telefon.",
+
+    inflEyebrow: "Normala reaktioner",
+    inflTitle: "Inflammation, beläggningar och läkning",
+    inflammation: [
+      "Måttlig svullnad, rodnad och missfärgning av huden kan förekomma tills ringen faller av, och avtar därefter gradvis. Svullnaden kan variera genom läkningsperioden.",
+      "Sårbeläggningar: vita eller gulaktiga beläggningar på ollonet (glans) och fibrinbeläggningar runt såret och ringen är normalt. De ska inte avlägsnas och försvinner av sig själva under några veckor.",
+      "Lätt blåaktig eller mörkare missfärgning runt instickställena och på undersidan av penis, mellan penis och pungen, är normalt och försvinner gradvis.",
+      "Den normala läkningstiden är cirka 2 veckor. Lätt svullnad kan vara i upp till 3-4 veckor, och det slutliga kosmetiska resultatet kan först bedömas efter cirka 6 veckor.",
+    ],
+
+    infEyebrow: "Var uppmärksam",
+    infTitle: "Tecken på infektion",
+    infIntro:
+      "Infektion efter omskärelse är sällsynt men kan förekomma. Kontakta kliniken om ni märker ett eller flera av följande:",
+    infectionSigns: [
+      "Uttalad svullnad",
+      "Tilltagande rodnad eller värme",
+      "Var eller gulaktigt sekret från såret",
+      "Feber",
+      "Påverkat allmäntillstånd",
+      "Svårigheter att kissa",
+    ],
+    infCallout:
+      "Vid misstanke om infektion ber vi er kontakta kliniken via e-post. Vid påverkat allmäntillstånd eller andra akuta symtom kontaktas kliniken per telefon.",
+
+    pressEyebrow: "Medan ringen sitter på",
+    pressTitle: "Undvik tryck på operationsområdet",
+    pressIntro:
+      "Så länge ringen sitter på bör onödigt tryck på operationsområdet undvikas.",
+    recommendHeading: "Vi rekommenderar",
+    recommend: [
+      "Använd löst sittande kläder.",
+      "Knäpp inte knapparna på en body över operationsområdet.",
+      "Undvik tryck mot penis när barnet bärs eller rapar.",
+      "Dra inte åt säkerhetsbälten i bilbarnstol onödigt över operationsområdet.",
+    ],
+    avoidHeading: "Undvik dessutom",
+    avoid: [
+      "Magläge.",
+      "Bärselar.",
+      "Andra hjälpmedel eller aktiviteter som ger direkt tryck mot operationsområdet.",
+      "Att låta barnet ligga utan blöja — spädbarn sparkar ofta med benen och kan träffa operationsområdet, vilket kan ge smärta, irritation eller blödning.",
+    ],
+    pressCallout:
+      "Barnet får gärna sitta i bilbarnstol så länge bältet inte dras åt onödigt över operationsområdet.",
+
+    hiddenEyebrow: "Efter att ringen har fallit av",
+    hiddenTitle: "Dold penis (fettkudde)",
+    hiddenP: [
+      "Hos vissa spädbarn och småbarn finns en naturlig fettkudde över blygdbenet som kan få penis att se kortare ut eller delvis dold. Det kan innebära att huden runt penis täcker en del av ollonet, och vissa föräldrar upplever därför att det ser ut som om barnet inte är omskuret.",
+      "För att förebygga sammanväxningar (adherenser) mellan huden och ollonet rekommenderas:",
+    ],
+    hidden: [
+      "Dra regelbundet huden försiktigt tillbaka i den mån den täcker ollonet.",
+      "Smörj med en fet kräm eller vaselin mellan huden och kanten av ollonet.",
+    ],
+    hiddenFinal: [
+      "Hos vissa barn kan penis vara delvis dold i fettkudden i månader till år. Det är en normal anatomisk variation och inte en komplikation till omskärelsen. Håll området rent regelbundet och förebygg sammanväxningar genom att hålla huden rörlig runt ollonet. I takt med att barnet växer blir penis oftast mer synlig.",
+    ],
+
+    contactEyebrow: "Frågor under läkningsperioden",
+    contactTitle: "Kontakt med kliniken",
+    contact: [
+      "Vid frågor eller funderingar under läkningsperioden ber vi er kontakta kliniken via e-post på info@cityvestklinik.dk. Vi strävar efter att besvara alla förfrågningar inom några timmar.",
+      "Vid akuta problem — däribland ihållande blödning, betydande smärta, svårigheter att kissa eller andra förhållanden som kräver akut bedömning — ber vi er kontakta kliniken per telefon på 20 76 35 16. Går kliniken inte att nå och bedöms situationen akut utanför öppettiderna ska ni kontakta jourläkaren (vagtlæge).",
+    ],
+  },
 } as const;
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -319,11 +452,16 @@ const META = {
     description:
       "Information about the Circumplast® Ring method: why it is better than Plastibell, the procedure, aftercare, normal reactions and complications.",
   },
+  sv: {
+    title: "Omskärelse med ringmetoden - Kirurgisk klinik Brabrand",
+    description:
+      "Information om Circumplast® ringmetoden: varför den är bättre än Plastibell, procedur, efterförlopp, normala reaktioner och komplikationer.",
+  },
 } as const;
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
   const locale = localeFromPath(location?.pathname ?? "/omskaering-med-ringmetoden");
-  const m = locale === "en" ? META.en : META.da;
+  const m = META[locale] ?? META.da;
   if (!loaderData) return [{ title: m.title }];
 
   const { siteUrl } = loaderData;
@@ -349,7 +487,7 @@ export default function OmskaeringRingmetoden({ loaderData }: Route.ComponentPro
   const { siteUrl } = loaderData;
   const siteName = "Kirurgisk klinik Brabrand";
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = COPY[locale] ?? COPY.da;
 
   return (
     <div className="flex flex-col min-h-screen">

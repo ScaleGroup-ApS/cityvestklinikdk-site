@@ -24,11 +24,20 @@ const T = {
     all: "See all questions",
     imgAlt: "Kirurgisk klinik Brabrand — the clinic's premises",
   },
+  sv: {
+    sticker: "Frågor & svar",
+    h2a: "Tydliga svar",
+    h2b: "när ni behöver dem.",
+    lead:
+      "Vi har samlat de frågor som föräldrar oftast ställer till oss — om smärtlindring, förberedelse, efterbehandling och läkning.",
+    all: "Se alla frågor",
+    imgAlt: "Kirurgisk klinik Brabrand — klinikens lokaler",
+  },
 } as const;
 
 export function FaqTeaser() {
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? T.en : T.da;
+  const t = T[locale] ?? T.da;
   const faq = frontpageFaq(locale);
 
   return (
