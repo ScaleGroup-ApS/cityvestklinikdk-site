@@ -292,54 +292,60 @@ export default function Forberedelse({ loaderData }: Route.ComponentProps) {
             />
           </h2>
 
-          <div className="grid md:grid-cols-2 gap-5 mb-5">
-            {t.checklist.slice(0, 2).map((item, i) => (
-              <motion.div
-                key={item.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.8, ease: EASE, delay: i * 0.08 }}
-                className="card-elevated p-8 glow-on-hover"
-              >
-                <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-[color:var(--color-surface-dim)] text-[color:var(--color-accent-warm)] text-[13px] font-semibold tracking-wide mb-5">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3 className="font-heading text-xl font-medium text-[color:var(--color-ink)] mb-3">
-                  {item.title}
-                </h3>
-                <p className="text-[15px] leading-[1.8] text-[color:var(--color-text-muted)]">
-                  {item.body}
-                </p>
+          {/* Tryllecreme — full-width feature, text left / application figure right */}
+          {t.checklist.slice(0, 1).map((item) => (
+            <motion.div
+              key={item.title}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.8, ease: EASE }}
+              className="card-elevated p-8 md:p-10 glow-on-hover mb-5"
+            >
+              <div className="grid md:grid-cols-2 gap-8 md:gap-10 md:items-center">
+                <div>
+                  <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-[color:var(--color-surface-dim)] text-[color:var(--color-accent-warm)] text-[13px] font-semibold tracking-wide mb-5">
+                    01
+                  </span>
+                  <h3 className="font-heading text-xl font-medium text-[color:var(--color-ink)] mb-3">
+                    {item.title}
+                  </h3>
+                  <p className="text-[15px] leading-[1.8] text-[color:var(--color-text-muted)]">
+                    {item.body}
+                  </p>
+                </div>
                 {"imageAlt" in item && item.imageAlt && (
-                  <figure className="mt-6 m-0">
+                  <figure className="m-0">
                     <div className="overflow-hidden rounded-[1.25rem] border border-[color:var(--color-border)] bg-white">
                       <img
                         src="/images/tryllecreme.png"
                         alt={item.imageAlt}
                         width={626}
                         height={494}
-                        className="w-full h-auto max-h-[360px] object-contain"
+                        className="w-full h-auto max-h-[420px] object-contain"
                         loading="lazy"
                       />
                     </div>
+                    <figcaption className="mt-3 text-[13px] leading-[1.6] text-[color:var(--color-text-muted)] italic text-center">
+                      {item.imageAlt}
+                    </figcaption>
                   </figure>
                 )}
-              </motion.div>
-            ))}
-          </div>
-          <div className="grid md:grid-cols-3 gap-5">
-            {t.checklist.slice(2).map((item, i) => (
+              </div>
+            </motion.div>
+          ))}
+          <div className="grid md:grid-cols-2 gap-5">
+            {t.checklist.slice(1).map((item, i) => (
               <motion.div
                 key={item.title}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.8, ease: EASE, delay: (i + 2) * 0.08 }}
+                transition={{ duration: 0.8, ease: EASE, delay: (i + 1) * 0.08 }}
                 className="card-elevated p-8 glow-on-hover"
               >
                 <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-[color:var(--color-surface-dim)] text-[color:var(--color-accent-warm)] text-[13px] font-semibold tracking-wide mb-5">
-                  {String(i + 3).padStart(2, "0")}
+                  {String(i + 2).padStart(2, "0")}
                 </span>
                 <h3 className="font-heading text-xl font-medium text-[color:var(--color-ink)] mb-3">
                   {item.title}
