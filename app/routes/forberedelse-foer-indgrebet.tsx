@@ -38,6 +38,8 @@ const COPY = {
       {
         title: "Tryllecreme",
         body: "Brugen af tryllecreme sikrer, at barnet ikke føler stikket fra kanylen under lokalbedøvelsen, men det kan stadig opleve en svien og en let spænding, når bedøvelsen sprøjtes ind under huden. Vi anbefaler, at I smører tryllecreme på ca. 45-60 minutter før jeres aftale. Tryllecreme kan købes på apoteket i håndkøb under navnene Emla og Tapin. Det fås både som creme, plaster og som en kombination af creme og plaster. Vi anbefaler at købe det som en kombination af creme og plaster. Påfør et tykt lag rundt om penisroden og dæk det til med det tilhørende plaster. Hvis I bruger creme uden det tilhørende plaster, kan I dække det med husholdningsfilm.",
+        imageAlt:
+          "Denne figur viser dig hvor omkring penis tryllecremen skal påsmøres",
       },
       {
         title: "Sukkervand",
@@ -83,6 +85,8 @@ const COPY = {
       {
         title: "Numbing cream (Tryllecreme)",
         body: "Using numbing cream ensures that the child does not feel the prick of the needle during the local anaesthetic, but he may still experience a stinging sensation and a slight pressure when the anaesthetic is injected under the skin. We recommend applying the numbing cream about 45–60 minutes before your appointment. Numbing cream can be bought over the counter at the pharmacy under the names Emla and Tapin. It is available as a cream, as a patch, and as a combination of cream and patch. We recommend buying it as a combination of cream and patch. Apply a thick layer around the base of the penis and cover it with the accompanying patch. If you use the cream without the accompanying patch, you can cover it with cling film.",
+        imageAlt:
+          "This figure shows you where around the penis the numbing cream should be applied",
       },
       {
         title: "Sugar water",
@@ -128,6 +132,8 @@ const COPY = {
       {
         title: "Bedövningskräm (Tryllecreme)",
         body: "Användningen av bedövningskräm säkerställer att barnet inte känner sticket från kanylen under lokalbedövningen, men det kan fortfarande uppleva en svidande känsla och en lätt spänning när bedövningen sprutas in under huden. Vi rekommenderar att ni smörjer på bedövningskräm cirka 45-60 minuter före er tid. Bedövningskräm kan köpas receptfritt på apoteket under namnen Emla och Tapin. Den finns både som kräm, plåster och som en kombination av kräm och plåster. Vi rekommenderar att köpa den som en kombination av kräm och plåster. Applicera ett tjockt lager runt penisroten och täck det med det tillhörande plåstret. Om ni använder kräm utan det tillhörande plåstret kan ni täcka det med plastfolie.",
+        imageAlt:
+          "Den här figuren visar var runt penis bedövningskrämen ska appliceras",
       },
       {
         title: "Sockervatten",
@@ -305,6 +311,20 @@ export default function Forberedelse({ loaderData }: Route.ComponentProps) {
                 <p className="text-[15px] leading-[1.8] text-[color:var(--color-text-muted)]">
                   {item.body}
                 </p>
+                {"imageAlt" in item && item.imageAlt && (
+                  <figure className="mt-6 m-0">
+                    <div className="overflow-hidden rounded-[1.25rem] border border-[color:var(--color-border)] bg-white">
+                      <img
+                        src="/images/tryllecreme.png"
+                        alt={item.imageAlt}
+                        width={626}
+                        height={494}
+                        className="w-full h-auto max-h-[360px] object-contain"
+                        loading="lazy"
+                      />
+                    </div>
+                  </figure>
+                )}
               </motion.div>
             ))}
           </div>
